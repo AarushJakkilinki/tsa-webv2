@@ -20,3 +20,20 @@
 /* Phases 4–5: city progression, challenge arena, and mission board */
 .challenge-layout{display:grid;grid-template-columns:1.2fr .8fr;gap:15px}.challenge-feature{padding:26px;border:1px solid #31516a;border-radius:8px;background:linear-gradient(135deg,#142b43,#101b2d)}.challenge-feature h2{font:500 24px var(--display);margin:10px 0}.challenge-feature p{max-width:530px;color:#a8b8ca;font-size:12px}.city-run-feature{background:linear-gradient(135deg,#302746,#151d32)}.run-record{display:flex;align-items:center;gap:12px;margin:18px 0}.run-record span{font:8px var(--mono);color:#a69abf}.run-record b{font:500 23px var(--display);color:#f1d8ff}.mission-board{margin-top:34px}.mission-list{display:grid;grid-template-columns:1fr 1fr;gap:10px}.mission-row{display:grid;grid-template-columns:35px 1fr auto;gap:12px;align-items:center;padding:15px;background:#101b2d;border:1px solid #293d55;border-radius:7px}.mission-row.claimed{border-color:#326c61}.mission-mark{width:32px;height:32px;border-radius:7px;display:grid;place-items:center;background:#19364b;color:#79d9e6}.mission-row b{font:500 13px var(--display)}.mission-row p{margin:3px 0;color:#9aaac0;font-size:10px}.mission-row small{font:8px var(--mono);color:#6f9aab}.mission-row button{white-space:nowrap}.assessment-top{display:flex;justify-content:space-between;align-items:center}.assessment-top+.case-progress{margin-top:14px}.district-card.completed{border-color:#3b8b7a}.district-card.completed .district-id{color:#68d9b6}
 @media(max-width:700px){.challenge-layout,.mission-list{grid-template-columns:1fr}.mission-row{grid-template-columns:30px 1fr}.mission-row button{grid-column:2;justify-self:start}.challenge-feature{padding:20px}}
+
+/* Final accessibility and responsive QA pass. */
+html{scroll-behavior:smooth}
+.nav-link:focus-visible,.brand:focus-visible,.button:focus-visible,.menu-toggle:focus-visible{outline:2px solid #72d7f2;outline-offset:4px}
+.answer-option:focus-visible{outline:2px solid #72d7f2;outline-offset:2px}
+.activity-entry,.badge-item,.mission-row{min-width:0}
+.activity-entry small,.badge-item small,.mission-row p{overflow-wrap:anywhere}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+@media(max-width:760px){
+  .topbar{gap:12px}
+  .top-level{display:none}
+  .main-nav{max-width:calc(100vw - 32px)}
+  .data-tools{align-items:flex-start;gap:16px;flex-direction:column}
+  .data-tools>div:last-child{display:flex;flex-wrap:wrap;gap:8px;width:100%}
+}
