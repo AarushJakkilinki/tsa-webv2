@@ -154,3 +154,18 @@ body{background:radial-gradient(ellipse at 12% 4%,#10233a 0,transparent 34%),rad
 #lab-workspace #data-feedback .feedback{margin-top:16px}
 #lab-workspace #data-next{margin-top:12px}
 @media(max-width:600px){#lab-workspace .district-run-head{align-items:flex-start;flex-direction:column}#lab-workspace .district-run-score{align-self:flex-start}}
+
+
+/* Multi-step lesson knowledge checks */
+.lesson-quiz{margin-top:28px;padding:clamp(18px,3vw,28px)}
+.lesson-quiz-head{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.lesson-quiz-head h2{margin:8px 0 5px;font:500 clamp(21px,2.5vw,27px) var(--display)}
+.lesson-quiz-head p{margin:0;color:#8fa7bd;font:10px var(--mono);letter-spacing:.6px}
+.lesson-quiz-score{flex:none;padding:9px 11px;border:1px solid #31536a;border-radius:5px;background:#10263a;color:#8ddce6;font:9px var(--mono);letter-spacing:.7px}
+.lesson-quiz-track{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:19px 0 23px}
+.lesson-quiz-track i{height:5px;border-radius:5px;background:#293c53;transition:background .2s}
+.lesson-quiz-track i.passed{background:#43cda8;box-shadow:0 0 12px #43cda833}
+#lesson-question h3{max-width:780px;margin:0 0 15px;font:500 18px/1.5 var(--display);color:#edf6ff}
+.lesson-quiz #next-lesson-question,.lesson-quiz #finish-lesson{margin-top:8px}
+.lesson-quiz #finish-lesson:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:560px){.lesson-quiz-head{flex-direction:column}.lesson-quiz-score{align-self:flex-start}#lesson-question h3{font-size:16px}}
