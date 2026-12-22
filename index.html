@@ -14,7 +14,7 @@
   <header class="topbar">
     <a class="brand" href="#home" aria-label="AI Academy home"><span class="brand-mark">A<span>I</span></span><span>AI <b>ACADEMY</b><small>EXPLORE. EXPERIMENT. UNDERSTAND.</small></span></a>
     <nav class="main-nav" aria-label="Main navigation">
-      <a class="nav-link active" href="#home">Home</a><a class="nav-link" href="#explore">Explore</a><a class="nav-link" href="#lab">AI Lab</a><a class="nav-link" href="#city">AI City</a><a class="nav-link" href="#journey">My Journey</a>
+      <a class="nav-link active" href="#home">Home</a><a class="nav-link" href="#explore">Explore</a><a class="nav-link" href="#lab">AI Lab</a><a class="nav-link" href="#city">AI City</a><a class="nav-link" href="#challenges">Challenges</a><a class="nav-link" href="#journey">My Journey</a>
     </nav>
     <div class="top-level"><span class="level-dot"></span><span id="nav-level">LEVEL 01</span><b id="nav-xp">0 XP</b></div>
     <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">☰</button>
@@ -80,13 +80,24 @@
         <article class="district-card"><span class="district-id">DISTRICT 01</span><div class="district-emblem data-emblem">▦</div><h3>Data District</h3><p>Discover how examples become patterns and predictions.</p><button class="button button-outline district-open" data-district="data">Enter district ↗</button></article>
         <article class="district-card"><span class="district-id">DISTRICT 02</span><div class="district-emblem prompt-emblem">⌘</div><h3>Prompt Plaza</h3><p>Turn vague instructions into clear, useful prompts.</p><button class="button button-outline district-open" data-district="prompt">Enter district ↗</button></article>
         <article class="district-card"><span class="district-id">DISTRICT 03</span><div class="district-emblem ethics-emblem">◉</div><h3>Ethics Avenue</h3><p>Make thoughtful choices about fairness and privacy.</p><button class="button button-outline district-open" data-district="ethics">Enter district ↗</button></article>
-        <article class="district-card locked"><span class="district-id">DISTRICT 04 · LOCKED</span><div class="district-emblem neural-emblem">⌁</div><h3>Neural Network Tower</h3><p>Advanced challenges unlock after all three lessons.</p><span class="lock-note">◇ Complete the Learning Academy</span></article>
-        <article class="district-card locked"><span class="district-id">DISTRICT 05 · LOCKED</span><div class="district-emblem final-emblem">✦</div><h3>Academy Central</h3><p>Your final combined challenge awaits at the center.</p><span class="lock-note">◇ Complete the Tower challenge</span></article>
+        <article class="district-card locked" id="district-tower"><span class="district-id">DISTRICT 04 · LOCKED</span><div class="district-emblem neural-emblem">⌁</div><h3>Neural Network Tower</h3><p>Advanced challenges unlock after all three lessons.</p><button class="button button-outline district-open" data-district="tower" disabled>Complete all lessons first</button></article>
+        <article class="district-card locked" id="district-central"><span class="district-id">DISTRICT 05 · LOCKED</span><div class="district-emblem final-emblem">✦</div><h3>Academy Central</h3><p>Your final combined challenge awaits at the center.</p><button class="button button-outline district-open" data-district="central" disabled>Complete the Tower first</button></article>
       </div>
       <div id="city-challenge" class="workspace hidden"></div>
     </section>
 
-    <section class="page" id="journey">
+
+    <section class="page" id="challenges">
+      <div class="page-heading"><div class="eyebrow">THE ACADEMY ARENA / 04</div><h1>Put your knowledge <span class="gradient-text">to the test.</span></h1><p>Check what you know, build confidence, and take on the five-gate City Run.</p></div>
+      <div class="challenge-layout">
+        <article class="challenge-feature"><span class="mini-label">KNOWLEDGE CHECK / 09 QUESTIONS</span><h2>Academy assessment</h2><p>Nine questions across AI fundamentals, prompt writing, and responsible AI. See your score and review explanations.</p><button class="button button-primary" id="start-assessment">Start assessment ↗</button></article>
+        <article class="challenge-feature city-run-feature"><span class="mini-label">ARCADE CHALLENGE / FIVE GATES</span><h2>City Run</h2><p>Answer quickly, keep your three lives, and make it through all five gates.</p><div class="run-record"><span>BEST SCORE</span><b id="run-best">0</b></div><button class="button button-outline" id="start-city-run">Enter City Run ↗</button></article>
+      </div>
+      <div class="workspace hidden" id="assessment-workspace"></div>
+      <div class="workspace hidden" id="city-run-workspace"></div>
+      <div class="mission-board"><div class="section-kicker"><span>MISSION BOARD</span><span class="line"></span><span>COMPLETE · CLAIM · ADVANCE</span></div><div id="mission-list" class="mission-list"></div></div>
+    </section>
+\n    <section class="page" id="journey">
       <div class="page-heading"><div class="eyebrow">YOUR PERSONAL RECORD / 04</div><h1>Every step <span class="gradient-text">counts.</span></h1><p>Your progress is saved in this browser. No account is needed.</p></div>
       <div class="journey-summary"><div class="summary-card"><span class="mini-label">TOTAL EXPERIENCE</span><strong id="journey-xp">0 XP</strong><span>Earn XP by completing activities.</span></div><div class="summary-card"><span class="mini-label">CURRENT LEVEL</span><strong id="journey-level">01 · Beginner</strong><span id="journey-next">100 XP to Explorer</span></div><div class="summary-card"><span class="mini-label">ACTIVITIES COMPLETE</span><strong id="journey-done">0</strong><span>First-time completions.</span></div></div>
       <div class="journey-columns"><article class="panel"><div class="mini-label">ACHIEVEMENTS</div><h2>Milestones worth keeping.</h2><div id="badge-list" class="badge-list"></div></article><article class="panel"><div class="mini-label">RECENT ACTIVITY</div><h2>Your learning trail.</h2><div id="activity-list" class="activity-list"><p class="muted">Your first completed activity will appear here.</p></div></article></div>
