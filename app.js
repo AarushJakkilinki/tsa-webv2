@@ -186,13 +186,20 @@ const achievementCatalog = [
 function normalizeProgress(data){
   const clean=freshProgress();
   if(!data||typeof data!=="object"||Array.isArray(data))return clean;
-  clean.xp=Number.isFinite(data.xp)&&data.xp>=0?Math.floor(data.xp):0;
-  clean.completed=data.completed&&typeof data.completed==="object"&&!Array.isArray(data.completed)?data.completed:{};
-  clean.badges=Array.isArray(data.badges)?data.badges.filter(x=>typeof x==="string"):[];
-  clean.history=Array.isArray(data.history)?data.history.filter(x=>x&&typeof x.label==="string").slice(0,20):[];
-  clean.bestClassifier=Number.isFinite(data.bestClassifier)?Math.max(0,data.bestClassifier):0;
-  clean.bestCityRun=Number.isFinite(data.bestCityRun)?Math.max(0,data.bestCityRun):0;
-  clean.missions=data.missions&&typeof data.missions==="object"&&!Array.isArray(data.missions)?data.missions:{};
+  const safeRecord=(value,limit)=>value&&typeof value==="object"&&!Array.isArray(value)
+    ?Object.fromEntries(Object.entries(value).filter(([key,enabled])=>typeof key==="string"&&key.length<=80&&enabled===true).slice(0,limit))
+    :{};
+  clean.xp=Number.isFinite(data.xp)&&data.xp>=0?Math.min(100000000,Math.floor(data.xp)):0;
+  clean.completed=safeRecord(data.completed,500);
+  clean.badges=Array.isArray(data.badges)?data.badges.filter(x=>typeof x==="string"&&x.length<=80).slice(0,100):[];
+  clean.history=Array.isArray(data.history)?data.history
+    .filter(item=>item&&typeof item.label==="string")
+    .slice(0,20)
+    .map(item=>({label:item.label.slice(0,120),xp:Number.isFinite(item.xp)&&item.xp>=0?Math.min(100000000,Math.floor(item.xp)):0,date:typeof item.date==="string"?item.date.slice(0,40):""}))
+    :[];
+  clean.bestClassifier=Number.isFinite(data.bestClassifier)?Math.min(100000000,Math.max(0,data.bestClassifier)):0;
+  clean.bestCityRun=Number.isFinite(data.bestCityRun)?Math.min(100000000,Math.max(0,data.bestCityRun)):0;
+  clean.missions=safeRecord(data.missions,100);
   clean.schemaVersion=progressSchemaVersion;
   return clean;
 }
