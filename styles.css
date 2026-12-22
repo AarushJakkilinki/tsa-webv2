@@ -169,3 +169,10 @@ body{background:radial-gradient(ellipse at 12% 4%,#10233a 0,transparent 34%),rad
 .lesson-quiz #next-lesson-question,.lesson-quiz #finish-lesson{margin-top:8px}
 .lesson-quiz #finish-lesson:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:560px){.lesson-quiz-head{flex-direction:column}.lesson-quiz-score{align-self:flex-start}#lesson-question h3{font-size:16px}}
+
+
+/* Keyboard and touch guidance for City Run */
+.run-controls-note{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:12px 0 16px;color:#93abc2;font:9px var(--mono);letter-spacing:.7px}
+.run-controls-note span{padding:5px 7px;border:1px solid #42617b;border-radius:4px;background:#142a40;color:#d9f4ff;font-weight:700}
+.run-controls-note small{color:#819ab3;font:9px var(--body);letter-spacing:0}
+.answer-option.selected:not(:disabled){border-color:#65d8e8;background:#17364b;box-shadow:0 0 0 2px #65d8e822,0 0 18px #43d9e822;color:#f0fcff}
