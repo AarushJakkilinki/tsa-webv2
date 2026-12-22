@@ -28,7 +28,7 @@ function renderLessonLab(id){
  const demo=demos[id];
  let body="";
  if(id==="fundamentals")body='<div class="demo-table">'+demo.rows.map((r,i)=>'<div class="demo-row"><span>'+r[0]+'</span><b>'+r[1]+'</b><small>'+r[2]+'</small></div>').join("")+'</div>';
- if(id==="tools")body='<div class="prompt-demo-fields"><label>Audience<select id="lesson-audience">'+demo.choices.map(v=>'<option>'+v+'</option>').join("")+'</select></label><label>Output format<select id="lesson-format">'+demo.formats.map(v=>'<option>'+v+'</option>').join("")+'</select></label></div><div class="prompt-demo-preview" id="lesson-prompt-preview"></div>';
+ if(id==="tools")body='<div class="prompt-demo-fields"><label>Audience<select id="lesson-audience">'+demo.audiences.map(v=>'<option>'+v+'</option>').join("")+'</select></label><label>Output format<select id="lesson-format">'+demo.formats.map(v=>'<option>'+v+'</option>').join("")+'</select></label></div><div class="prompt-demo-preview" id="lesson-prompt-preview"></div>';
  body+='<h3>'+demo.question+'</h3><div class="answer-list">'+(demo.answers||demo.choices).map((v,i)=>'<button class="answer-option" data-demo-answer="'+i+'">'+v+'</button>').join("")+'</div><div id="demo-feedback"></div>';
  area.innerHTML='<div class="lesson-lab-heading"><span class="mini-label">'+demo.eyebrow+'</span><h2>'+demo.title+'</h2><p>'+demo.copy+'</p></div>'+body;
  if(id==="tools"){const update=()=>document.querySelector("#lesson-prompt-preview").textContent=demo.task+", for "+document.querySelector("#lesson-audience").value+", "+document.querySelector("#lesson-format").value+".";document.querySelector("#lesson-audience").onchange=update;document.querySelector("#lesson-format").onchange=update;update()}
