@@ -477,3 +477,16 @@ footer{align-items:center}
 
 /* Solid-color design system. */
 .accent-text{background:none!important;background-image:none!important;background-clip:border-box!important;-webkit-background-clip:border-box!important;color:#79c9f2!important}
+
+/* City Run: knowledge is the control panel, game track sits directly underneath. */
+.run-knowledge{position:relative;margin:18px 0 14px;padding:clamp(16px,2.5vw,24px);border:1px solid #41627d;border-radius:14px;background:#12263b}
+.gate-question-top{display:flex;align-items:flex-start;justify-content:space-between;gap:18px}
+.gate-question-top h3{max-width:760px;margin:8px 0 12px;color:#f0f7ff;font:500 clamp(1.2rem,2.4vw,1.8rem) var(--display);line-height:1.35}
+.gate-count{display:grid;place-items:center;min-width:54px;min-height:54px;border:1px solid #4d7793;border-radius:10px;color:#8ce8c8;font:600 1.2rem var(--mono,monospace)}
+.gate-count small{color:#8fa6bd;font-size:.5rem}
+.gate-answers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:9px}
+.gate-answers .answer-option{min-height:66px;text-align:left}
+#run-knowledge-feedback{min-height:26px;margin:12px 0;color:#b8cadd;font-size:.78rem;line-height:1.55}
+#run-knowledge-next:disabled{opacity:.42;cursor:not-allowed}
+#arcade-start:disabled{opacity:.4;cursor:not-allowed}
+@media(max-width:700px){.gate-answers{grid-template-columns:1fr}.gate-question-top{gap:8px}.gate-count{min-width:45px;min-height:45px}}
