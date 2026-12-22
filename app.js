@@ -468,3 +468,43 @@ function openDistrict(id){
  };
  render();area.scrollIntoView({behavior:"smooth"});
 }
+
+
+/* Data Detective: inspect dataset quality before trusting a model. */
+if(!achievementCatalog.some(item=>item[0]==="Data Detective")){
+  achievementCatalog.push(["Data Detective","Complete a training-data quality audit","▦","data-detective"]);
+}
+function openDataDetective(){
+  const area=document.querySelector("#lab-workspace");
+  if(!area)return;
+  area.classList.remove("hidden");
+  const cases=[
+    {title:"The missing measurements",detail:"A health dataset has 240 records. In 38 records, the age field is blank. The model will use age as an input.",question:"What should the team investigate first?",options:["How to handle missing age values and whether the missingness creates a pattern","Whether the spreadsheet has a colorful title row","Whether the file was saved on a Monday"],correct:0,why:"Missing values can reduce usable information or create bias if they are more common for certain people. Investigate the pattern before choosing a treatment."},
+    {title:"The mixed-up labels",detail:"A photo dataset contains 500 images labeled 'cat'. A review finds that 42 of them clearly show dogs.",question:"What is the main data-quality problem?",options:["The images have different file sizes","Some examples have incorrect labels","The dataset has too many columns"],correct:1,why:"Incorrect labels teach the model the wrong relationship. Correct or remove mislabeled examples, then check the rest of the dataset."},
+    {title:"The repeated records",detail:"A dataset has 1,000 rows, but 180 rows are exact copies of other records.",question:"Why should the team inspect these duplicates?",options:["Duplicates always make a model more accurate","They may give repeated examples too much influence and distort evaluation","They automatically make the dataset private"],correct:1,why:"Repeated records can overrepresent certain examples. Duplicates can also leak into both training and test sets, making evaluation misleading."},
+    {title:"The narrow sample",detail:"A voice assistant was tested using recordings from one room, one microphone type, and speakers with similar accents. It will be used in many environments.",question:"What is the biggest concern?",options:["The test set may not represent real users and conditions","The dataset should use a smaller font","The model has too many audio files"],correct:0,why:"A narrow sample may hide performance problems in other environments or for other speakers. Gather representative data and evaluate across relevant conditions."}
+  ];
+  let step=0,score=0,answered=false;
+  const render=()=>{
+    const item=cases[step];answered=false;
+    area.innerHTML='<span class="mini-label">EXPERIMENT 05 / DATA DETECTIVE</span><div class="district-run-head"><div><h2>Audit the evidence.</h2><p>Read each dataset report and identify the most important quality concern.</p></div><div class="district-run-score"><b>'+score+'</b><small>OF 4 CORRECT</small></div></div><div class="district-progress">'+cases.map((_,i)=>'<i class="'+(i<step?'passed':i===step?'current':'')+'"></i>').join('')+'</div><div class="district-question"><span class="mini-label">CASE '+String(step+1).padStart(2,'0')+' / 04 · '+item.title.toUpperCase()+'</span><p>'+item.detail+'</p><h3>'+item.question+'</h3><div class="answer-list">'+item.options.map((option,i)=>'<button class="answer-option" data-data-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+option+'</button>').join('')+'</div><div id="data-feedback" aria-live="polite"></div><button class="button button-primary hidden" id="data-next">Next case →</button></div><p class="neuron-note">A data audit is not just cleaning a spreadsheet. It checks whether examples are accurate, representative, and suitable for the question being asked.</p>';
+    area.querySelectorAll('[data-data-answer]').forEach(button=>button.onclick=()=>{
+      if(answered)return;answered=true;
+      const chosen=Number(button.dataset.dataAnswer),correct=chosen===item.correct;
+      if(correct)score++;
+      area.querySelectorAll('[data-data-answer]').forEach(option=>{option.disabled=true;if(Number(option.dataset.dataAnswer)===item.correct)option.classList.add('correct');else if(option===button)option.classList.add('incorrect')});
+      area.querySelector('#data-feedback').innerHTML='<p class="feedback">'+(correct?'Good catch. ':'Look closer. ')+item.why+'</p>';
+      const next=area.querySelector('#data-next');next.classList.remove('hidden');next.textContent=step===3?'View audit report →':'Next case →';
+    });
+    area.querySelector('#data-next').onclick=()=>{
+      if(step<3){step++;render();return;}
+      const passed=score>=3;
+      area.innerHTML='<span class="mini-label">DATA AUDIT / '+(passed?'PASSED':'REVIEW REQUIRED')+'</span><h2>'+score+' / 4 concerns identified</h2><p>'+(passed?'You spotted the major data-quality risks. Good datasets need accurate labels, appropriate handling of missing values, duplicate checks, and representative examples.':'You need at least three correct answers to pass this audit. Review the case notes and try again.')+'</p><div class="city-score-grid"><div><b>'+score+'</b><small>CASES CORRECT</small></div><div><b>3 / 4</b><small>PASS STANDARD</small></div><div><b>'+(passed?'30 XP':'0 XP')+'</b><small>FIRST-CLEAR REWARD</small></div></div><button class="button button-primary" id="data-retry">'+(passed?'Audit again':'Retry the audit')+'</button>';
+      if(passed)award('data-detective','Data Detective audit completed',30);
+      area.querySelector('#data-retry').onclick=()=>{step=0;score=0;render()};
+    };
+  };
+  render();area.scrollIntoView({behavior:'smooth'});
+}
+const dataDetectiveButton=document.querySelector('#open-data-detective');
+if(dataDetectiveButton)dataDetectiveButton.addEventListener('click',openDataDetective);
