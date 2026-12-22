@@ -453,8 +453,10 @@ function openDistrict(id){
   });
   area.querySelector("#field-next").onclick=()=>{
    if(step<4){step++;render();return;}
-   area.innerHTML='<span class="mini-label">DISTRICT REPORT / COMPLETE</span><h2>'+campaign.title+'</h2><div class="district-finish-score"><b>'+correctCount+' / 5</b><span>CORRECT ANSWERS</span></div><p>You reached the end of the district. Review the explanations to strengthen your understanding.</p><button class="button button-primary" id="district-finish">Return to city map ↗</button><button class="button button-outline" id="district-replay">Replay district</button>';
-   award("city-"+id,campaign.title+" completed",20);cityUnlocks();
+   const cleared=correctCount>=3||!!progress.completed["city-"+id];
+   area.innerHTML='<span class="mini-label">DISTRICT REPORT / '+(cleared?"CLEARED":"RETRY REQUIRED")+'</span><h2>'+campaign.title+'</h2><div class="district-finish-score"><b>'+correctCount+' / 5</b><span>CORRECT ANSWERS · '+(cleared?"PASS":"3 REQUIRED TO PASS")+'</span></div><p>'+(cleared?"District standard met. You can move on, or replay to improve your score.":"You need at least three correct answers to clear this district. Review the explanations and try again.")+'</p><button class="button button-primary" id="district-finish">Return to city map ↗</button><button class="button button-outline" id="district-replay">'+(cleared?"Replay district":"Try again")+'</button>';
+   if(cleared&&!progress.completed["city-"+id])award("city-"+id,campaign.title+" completed",20);
+   cityUnlocks();
    area.querySelector("#district-finish").onclick=()=>{area.classList.add("hidden");document.querySelector(".city-map-shell").scrollIntoView({behavior:"smooth"})};
    area.querySelector("#district-replay").onclick=()=>{step=0;correctCount=0;render()};
   };
