@@ -177,126 +177,74 @@ function renderMissions(){const area=document.querySelector("#mission-list");if(
 function runCityGame(){
  const area=document.querySelector("#city-run-workspace");
  area.classList.remove("hidden");
- area.innerHTML='<div class="arcade-shell"><div class="arcade-heading"><div><span class="mini-label">CITY RUN / ARCADE MODE</span><h2>Make it to the skyline.</h2><p>Switch lanes, jump over barriers, and collect data chips. Pass a five-question AI knowledge checkpoint to unlock the arcade run.</p></div><div class="arcade-best">PERSONAL BEST <b id="arcade-best">'+(progress.bestCityRun||0)+'</b></div></div><div class="arcade-hud"><span>TIME <b id="arcade-time">45</b></span><span>DATA CHIPS <b id="arcade-chips">0</b></span><span>ENERGY <b id="arcade-lives">♥ ♥ ♥</b></span><span>SCORE <b id="arcade-score">0</b></span></div><canvas id="city-run-canvas" width="900" height="480" aria-label="Three lane runner game. Use left and right arrows to switch lanes and space or up arrow to jump."></canvas><div class="arcade-controls"><button type="button" id="arcade-left" aria-label="Move left">←</button><button type="button" id="arcade-jump">JUMP ↑</button><button type="button" id="arcade-right" aria-label="Move right">→</button></div><p class="arcade-instructions">KEYBOARD: ← → to switch lanes · SPACE or ↑ to jump · MOBILE: use the controls below</p><div class="arcade-message" id="arcade-message" aria-live="polite">Press Start Run when ready.</div><button type="button" class="button button-primary" id="arcade-start">Start Run ↗</button></div>';
+ area.innerHTML='<div class="arcade-shell"><div class="arcade-heading"><div><span class="mini-label">CITY RUN / THREE-GATE CHALLENGE</span><h2>Think fast. Move fast. Clear all three gates.</h2><p>Answer each AI challenge in the panel above the track. Then steer your runner through the open gate, collect data chips, and reach the finish.</p></div><div class="arcade-best">PERSONAL BEST <b id="arcade-best">'+(progress.bestCityRun||0)+'</b></div></div><section class="run-knowledge" id="run-knowledge"><div class="gate-question-top"><div><span class="mini-label" id="gate-kicker">GATE 01 / KNOWLEDGE CHECK</span><h3 id="gate-question">What does a machine-learning model learn from training data?</h3></div><span class="gate-count" id="gate-count">01 <small>OF 03</small></span></div><div class="run-knowledge-track" id="run-knowledge-track"><i class="current"></i><i></i><i></i></div><div class="gate-answers" id="run-knowledge-question"></div><p id="run-knowledge-feedback" aria-live="polite">Choose the best answer to open Gate 1.</p><button type="button" class="button button-primary" id="run-knowledge-next" disabled>Unlock gate →</button></section><div class="arcade-hud"><span>GATES <b id="arcade-gates">0 / 3</b></span><span>DATA CHIPS <b id="arcade-chips">0</b></span><span>ENERGY <b id="arcade-lives">♥ ♥ ♥</b></span><span>SCORE <b id="arcade-score">0</b></span></div><canvas id="city-run-canvas" width="900" height="480" aria-label="Three gate runner. Use left and right arrow keys to steer and space or up arrow to jump."></canvas><div class="arcade-controls"><button type="button" id="arcade-left" aria-label="Move left">← LEFT</button><button type="button" id="arcade-jump">JUMP ↑</button><button type="button" id="arcade-right" aria-label="Move right">RIGHT →</button></div><p class="arcade-instructions">KEYBOARD: ← → to steer · SPACE / ↑ to jump · MOBILE: use the controls. Clear all three gates to finish.</p><div class="arcade-message" id="arcade-message" aria-live="polite">Answer Gate 1 above to start your run.</div><button type="button" class="button button-primary" id="arcade-start" disabled>Answer the first gate ↑</button></div>';
  area.scrollIntoView({behavior:"smooth"});
  const canvas=area.querySelector("#city-run-canvas"),ctx=canvas.getContext("2d");
- const timeEl=area.querySelector("#arcade-time"),chipsEl=area.querySelector("#arcade-chips"),livesEl=area.querySelector("#arcade-lives"),scoreEl=area.querySelector("#arcade-score"),message=area.querySelector("#arcade-message"),startButton=area.querySelector("#arcade-start");
- area.insertAdjacentHTML("beforeend",'<section class="run-knowledge hidden" id="run-knowledge" aria-live="polite"><span class="mini-label">PRE-RUN CHECKPOINT / AI KNOWLEDGE</span><h3>Earn your launch clearance.</h3><p>Answer five quick questions on AI, data, prompting, and responsible use. Get at least 3 correct to unlock the run.</p><div class="run-knowledge-track" id="run-knowledge-track"></div><div id="run-knowledge-question"></div><div id="run-knowledge-feedback"></div><button type="button" class="button button-primary" id="run-knowledge-next" disabled>Next question →</button></section>');
- const knowledge=[
-  ["What does a machine-learning model learn from training data?",["Patterns that can help it make predictions","Human emotions and experiences","A guarantee that every answer is correct"],0,"Training helps a model find patterns; it does not make it infallible."],
-  ["Why keep a separate test dataset?",["To make the training set larger","To check performance on unseen examples","To hide mistakes from users"],1,"A separate test set gives evidence about how the model handles new examples."],
-  ["Which prompt is most useful?",["Help me with science","Write something good","Compare solar and wind energy for a ninth-grade class in a 5-row table"],2,"Specific task, audience, and format make a prompt easier to follow."],
-  ["What is a risk of unrepresentative training data?",["It always makes models faster","Some groups may get less reliable results","It removes the need for testing"],1,"Missing or imbalanced examples can lead to uneven performance."],
-  ["What should you do before trusting an important AI claim?",["Verify it with reliable sources","Trust it if it sounds confident","Assume the newest answer is correct"],0,"Fluent wording is not proof. Check important claims independently."]
+ const qTitle=area.querySelector("#gate-question"),qKicker=area.querySelector("#gate-kicker"),qCount=area.querySelector("#gate-count"),qOptions=area.querySelector("#run-knowledge-question"),qFeedback=area.querySelector("#run-knowledge-feedback"),qNext=area.querySelector("#run-knowledge-next"),track=area.querySelector("#run-knowledge-track");
+ const timeEl=area.querySelector("#arcade-time"),chipsEl=area.querySelector("#arcade-chips"),livesEl=area.querySelector("#arcade-lives"),scoreEl=area.querySelector("#arcade-score"),gatesEl=area.querySelector("#arcade-gates"),message=area.querySelector("#arcade-message"),startButton=area.querySelector("#arcade-start");
+ const gates=[
+  {q:"What does a machine-learning model learn from training data?",a:["Patterns that can help it make predictions","Human emotions and experiences","A guarantee that every answer is correct"],c:0,why:"Training helps a model find patterns. It does not make every prediction correct."},
+  {q:"Why keep a separate test dataset?",a:["To make training take longer","To check performance on unseen examples","To hide mistakes from users"],c:1,why:"A separate test set shows how well a model handles examples it has not trained on."},
+  {q:"What should you do before trusting an important AI claim?",a:["Trust it if it sounds confident","Share it immediately","Verify it with reliable sources"],c:2,why:"AI can sound confident and still be wrong. Verify important claims independently."}
  ];
- let knowledgeIndex=0,knowledgeScore=0,knowledgeAnswered=false;
- const quiz=area.querySelector("#run-knowledge"),quizQuestion=area.querySelector("#run-knowledge-question"),quizFeedback=area.querySelector("#run-knowledge-feedback"),quizNext=area.querySelector("#run-knowledge-next");
- const renderKnowledge=()=>{
-  const q=knowledge[knowledgeIndex];knowledgeAnswered=false;
-  area.querySelector("#run-knowledge-track").innerHTML=knowledge.map((_,i)=>'<i class="'+(i<knowledgeIndex?"passed":i===knowledgeIndex?"current":"")+'"></i>').join("");
-  quizQuestion.innerHTML='<span class="mini-label">QUESTION '+(knowledgeIndex+1)+' / '+knowledge.length+' · '+knowledgeScore+' CORRECT</span><h3>'+q[0]+'</h3><div class="answer-list">'+q[1].map((option,i)=>'<button type="button" class="answer-option" data-run-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+option+'</button>').join("")+'</div>';
-  quizFeedback.innerHTML="";quizNext.disabled=true;
-  quizQuestion.querySelectorAll("[data-run-answer]").forEach(btn=>btn.onclick=()=>{
-   if(knowledgeAnswered)return;knowledgeAnswered=true;const chosen=Number(btn.dataset.runAnswer),correct=chosen===q[2];if(correct)knowledgeScore++;
-   quizQuestion.querySelectorAll("[data-run-answer]").forEach((b,i)=>{b.disabled=true;if(i===q[2])b.classList.add("correct");else if(i===chosen)b.classList.add("incorrect")});
-   quizFeedback.innerHTML='<p class="feedback">'+(correct?"Correct. ":"Not quite. ")+q[3]+'</p>';quizNext.disabled=false;quizNext.textContent=knowledgeIndex===knowledge.length-1?"See checkpoint result":"Next question →";
-  });
- };
- const beginRun=()=>{quiz.classList.add("hidden");lane=1;jumpUntil=0;lives=3;chips=0;score=0;seconds=45;spawn=0;tokenSpawn=0;items=[];hitFlash=0;running=true;startButton.hidden=true;message.textContent="Go! Collect the glowing data chips and dodge the barriers.";updateHud();last=performance.now();raf=requestAnimationFrame(loop)};
- const startCheckpoint=()=>{startButton.hidden=true;quiz.classList.remove("hidden");renderKnowledge();quiz.scrollIntoView({behavior:"smooth",block:"nearest"})};
- quizNext.onclick=()=>{
-  if(knowledgeIndex<knowledge.length-1){knowledgeIndex++;renderKnowledge();return;}
-  const passed=knowledgeScore>=3;
-  quiz.innerHTML='<span class="mini-label">KNOWLEDGE CHECKPOINT / COMPLETE</span><h3>'+knowledgeScore+' / 5 correct · '+(passed?"Launch clearance granted":"Review needed")+'</h3><p>'+(passed?"You passed the knowledge checkpoint. The arcade route is unlocked.":"You need at least 3 correct. Review the explanations and retry the checkpoint.")+'</p><button type="button" class="button button-primary" id="run-knowledge-action">'+(passed?"Start City Run ↗":"Retry checkpoint ↻")+'</button>';
-  quiz.querySelector("#run-knowledge-action").onclick=()=>{if(passed){beginRun()}else{knowledgeIndex=0;knowledgeScore=0;renderKnowledge()}};
- };
+ let gate=0,gateOpen=false,started=false,finished=false,answered=false,lane=1,lives=3,chips=0,score=0,seconds=0,last=0,items=[],spawn=0,raf=0,jumpUntil=0,hitFlash=0;
  const laneX=[300,450,600];
- let lane=1,jumpUntil=0,lives=3,chips=0,score=0,seconds=45,last=0,spawn=0,tokenSpawn=0,items=[],running=false,raf=0,hitFlash=0;
  const roundRect=(x,y,w,h,r,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();};
+ function renderGate(){
+  const q=gates[gate];answered=false;gateOpen=false;
+  qKicker.textContent="GATE 0"+(gate+1)+" / KNOWLEDGE CHECK";qCount.innerHTML="0"+(gate+1)+' <small>OF 03</small>';qTitle.textContent=q.q;
+  track.innerHTML=gates.map((_,i)=>'<i class="'+(i<gate?"passed":i===gate?"current":"")+'"></i>').join("");
+  qOptions.innerHTML=q.a.map((a,i)=>'<button type="button" class="answer-option" data-gate-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join("");
+  qFeedback.textContent="Choose the best answer to open Gate "+(gate+1)+".";
+  qNext.disabled=true;qNext.textContent="Unlock gate →";
+  qOptions.querySelectorAll("button").forEach(btn=>btn.onclick=()=>{
+   if(answered)return;answered=true;const chosen=Number(btn.dataset.gateAnswer),correct=chosen===q.c;
+   qOptions.querySelectorAll("button").forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");else if(i===chosen)b.classList.add("incorrect")});
+   gateOpen=correct;qFeedback.textContent=(correct?"Gate unlocked. ":"Gate is still closed. ")+q.why;
+   qNext.disabled=false;qNext.textContent=correct?(gate===2?"Start final run →":"Enter Gate "+(gate+1)+" →"):"Try this gate again ↻";
+  });
+ }
+ qNext.onclick=()=>{
+  if(!answered)return;
+  if(!gateOpen){renderGate();return;}
+  if(!started){started=true;startButton.disabled=false;startButton.textContent="Run Again ↻";message.textContent="Gate 1 is open. Steer through the three lanes and reach the next gate.";seconds=45;last=performance.now();startButton.hidden=true;raf=requestAnimationFrame(loop);return;}
+  if(gate<2){gate++;renderGate();message.textContent="Gate "+gate+" challenge is ready above. Answer it to open the next section.";return;}
+  finished=true;end(true);
+ };
+ function updateHud(){chipsEl.textContent=chips;livesEl.textContent="♥ ".repeat(lives).trim()||"—";scoreEl.textContent=score;gatesEl.textContent=gate+" / 3";}
  function paint(now){
-  ctx.clearRect(0,0,900,480);
   ctx.fillStyle="#0b1728";ctx.fillRect(0,0,900,480);
   ctx.fillStyle="#142b42";ctx.beginPath();ctx.moveTo(205,0);ctx.lineTo(695,0);ctx.lineTo(850,480);ctx.lineTo(50,480);ctx.closePath();ctx.fill();
-  ctx.strokeStyle="rgba(119,167,204,.34)";ctx.lineWidth=4;ctx.setLineDash([22,18]);ctx.beginPath();ctx.moveTo(368,0);ctx.lineTo(330,480);ctx.moveTo(532,0);ctx.lineTo(570,480);ctx.stroke();ctx.setLineDash([]);
-  for(let i=0;i<7;i++){const y=(i*90+(now*.12)%90);ctx.fillStyle="rgba(111,157,194,.08)";ctx.fillRect(205-(y/480)*155,y,490+(y/480)*310,2);}
-  for(let i=0;i<5;i++){const bx=70+i*190;ctx.fillStyle=i%2?"#18304b":"#1a3651";ctx.fillRect(bx,120,80,170);ctx.fillStyle="rgba(100,158,199,.18)";for(let yy=138;yy<270;yy+=25)for(let xx=bx+12;xx<bx+70;xx+=22)ctx.fillRect(xx,yy,9,12);}
-  items.forEach(item=>{
-   const x=laneX[item.lane];
-   if(item.type==="chip"){ctx.save();ctx.translate(x,item.y);ctx.rotate(now/400);ctx.fillStyle="#72e5c0";ctx.shadowColor="#72e5c0";ctx.shadowBlur=18;ctx.fillRect(-11,-11,22,22);ctx.shadowBlur=0;ctx.fillStyle="#0d2730";ctx.font="bold 15px monospace";ctx.textAlign="center";ctx.fillText("+",0,5);ctx.restore();}
-   else{roundRect(x-29,item.y-25,58,50,9,item.type==="barrier"?"#ff9e6c":"#b18bff");ctx.fillStyle="#182035";ctx.fillRect(x-19,item.y-11,38,5);ctx.fillRect(x-19,item.y+3,38,5);ctx.fillStyle="rgba(255,255,255,.16)";ctx.fillRect(x-22,item.y-20,44,4);}
-  });
-  const jumping=now<jumpUntil,py=jumping?345:390;
-  ctx.save();ctx.translate(laneX[lane],py);if(jumping)ctx.scale(1,.82);
-  ctx.shadowColor=hitFlash>0?"#ff6d7d":"#67d9ff";ctx.shadowBlur=hitFlash>0?28:16;
-  roundRect(-21,-30,42,54,13,hitFlash>0?"#ff7485":"#68dfff");ctx.shadowBlur=0;
-  ctx.fillStyle="#092238";ctx.beginPath();ctx.arc(-7,-9,3,0,Math.PI*2);ctx.arc(7,-9,3,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle="#d8f8ff";ctx.fillRect(-12,18,9,10);ctx.fillRect(4,18,9,10);ctx.restore();
-  if(hitFlash>0){ctx.fillStyle="rgba(255,95,115,.12)";ctx.fillRect(0,0,900,480);}
-  ctx.fillStyle="rgba(228,239,250,.65)";ctx.font="12px monospace";ctx.textAlign="left";ctx.fillText("NORTH LOOP  /  GRID 07",24,30);
+  ctx.strokeStyle="#496782";ctx.lineWidth=4;ctx.setLineDash([22,18]);ctx.beginPath();ctx.moveTo(368,0);ctx.lineTo(330,480);ctx.moveTo(532,0);ctx.lineTo(570,480);ctx.stroke();ctx.setLineDash([]);
+  for(let i=0;i<3;i++){const x=laneX[i];const open=gateOpen&&i===lane;ctx.fillStyle=open?"#4ed0a8":"#e6a46b";ctx.fillRect(x-43,70,12,150);ctx.fillRect(x+31,70,12,150);ctx.fillStyle=open?"#4ed0a8":"#e6a46b";ctx.fillRect(x-43,70,86,9);ctx.fillStyle="#dceaf7";ctx.font="bold 12px monospace";ctx.textAlign="center";ctx.fillText("GATE "+(i+1),x,55);}
+  items.forEach(item=>{const x=laneX[item.lane];if(item.type==="chip"){ctx.save();ctx.translate(x,item.y);ctx.rotate(now/400);ctx.fillStyle="#72e5c0";ctx.fillRect(-11,-11,22,22);ctx.restore();}else{roundRect(x-26,item.y-23,52,46,8,"#ff9e6c");}});
+  const jumping=now<jumpUntil,py=jumping?335:390;ctx.save();ctx.translate(laneX[lane],py);ctx.shadowColor="#67dfff";ctx.shadowBlur=16;roundRect(-21,-30,42,54,13,hitFlash>0?"#ff7485":"#68dfff");ctx.shadowBlur=0;ctx.fillStyle="#092238";ctx.beginPath();ctx.arc(-7,-9,3,0,Math.PI*2);ctx.arc(7,-9,3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d8f8ff";ctx.fillRect(-12,18,9,10);ctx.fillRect(4,18,9,10);ctx.restore();
+  ctx.fillStyle="#d5e7f5";ctx.font="12px monospace";ctx.textAlign="left";ctx.fillText("CITY RUN / GATE "+(gate+1)+" OF 3",24,28);
  }
- function updateHud(){timeEl.textContent=Math.max(0,Math.ceil(seconds));chipsEl.textContent=chips;livesEl.textContent="♥ ".repeat(lives).trim()||"—";scoreEl.textContent=score;}
  function end(won){
-  running=false;cancelAnimationFrame(raf);
-  const best=Math.max(progress.bestCityRun||0,score);progress.bestCityRun=best;saveProgress();
-  area.querySelector("#arcade-best").textContent=best;
-  message.textContent=won?"Route cleared. You reached the skyline!":"Run over. Reset and try a different route.";
-  startButton.textContent="Run Again ↻";startButton.hidden=false;
-  if(won)award("city-run","City Run completed",50);
+  started=false;cancelAnimationFrame(raf);const best=Math.max(progress.bestCityRun||0,score);progress.bestCityRun=best;saveProgress();area.querySelector("#arcade-best").textContent=best;
+  message.textContent=won?"All three gates cleared. You reached the skyline!":"Run over. Try again and clear the route.";
+  if(won)award("city-run","City Run completed",50);startButton.hidden=false;startButton.disabled=false;startButton.textContent="Run Again ↻";
  }
  function loop(now){
-  if(!running)return;
-  const dt=Math.min(.04,(now-last)/1000||0);last=now;seconds-=dt;spawn+=dt;tokenSpawn+=dt;hitFlash=Math.max(0,hitFlash-dt);
-  if(spawn>.92){spawn=0;items.push({lane:Math.floor(Math.random()*3),y:-40,type:Math.random()<.27?"barrier":"block"});}
-  if(tokenSpawn>1.18){tokenSpawn=0;items.push({lane:Math.floor(Math.random()*3),y:-35,type:"chip"});}
-  const speed=245+(45-seconds)*2.3;
-  items.forEach(item=>item.y+=speed*dt);
-  items=items.filter(item=>{
-   if(item.y>365&&item.y<435&&item.lane===lane){
-    if(item.type==="chip"){chips++;score+=25;item.y=600;}
-    else if(now>jumpUntil&&item.y>365){lives--;hitFlash=.28;item.y=600;}
-   }
-   return item.y<530;
-  });
-  score=Math.max(score,Math.floor((45-seconds)*2)+chips*25);
-  updateHud();paint(now);
-  if(lives<=0||seconds<=0){end(lives>0);return;}
+  if(!started)return;const dt=Math.min(.04,(now-last)/1000||0);last=now;seconds+=dt;spawn+=dt;hitFlash=Math.max(0,hitFlash-dt);
+  if(spawn>1){spawn=0;items.push({lane:Math.floor(Math.random()*3),y:-30,type:Math.random()<.65?"chip":"barrier"});}
+  const speed=220+Math.min(130,seconds*2);items.forEach(item=>item.y+=speed*dt);
+  items=items.filter(item=>{if(item.y>365&&item.y<435&&item.lane===lane){if(item.type==="chip"){chips++;score+=25;item.y=600;}else if(now>jumpUntil){lives--;hitFlash=.25;item.y=600;}}return item.y<520;});
+  score=Math.max(score,Math.floor(seconds*2)+chips*25);updateHud();paint(now);
+  if(lives<=0||seconds>75){started=false;end(false);return;}
+  if(seconds>gate*18+18&&gate<2&&!gateOpen){message.textContent="The next knowledge gate is waiting above. Answer it to keep advancing.";started=false;return;}
   raf=requestAnimationFrame(loop);
  }
- function move(dir){if(running)lane=Math.max(0,Math.min(2,lane+dir));}
- function jump(){if(running)jumpUntil=performance.now()+650;}
- const onKey=e=>{if(!running)return;if(["ArrowLeft","ArrowRight","ArrowUp"," "].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1);if(e.key==="ArrowUp"||e.key===" ")jump();}};
+ function move(dir){if(started)lane=Math.max(0,Math.min(2,lane+dir));}
+ function jump(){if(started)jumpUntil=performance.now()+650;}
+ const onKey=e=>{if(!started)return;if(["ArrowLeft","ArrowRight","ArrowUp"," "].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1);if(e.key==="ArrowUp"||e.key===" ")jump();}};
  document.addEventListener("keydown",onKey);
- const cleanup=()=>{running=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",onKey);window.removeEventListener("hashchange",cleanup);};
- window.addEventListener("hashchange",cleanup,{once:true});
+ const cleanup=()=>{started=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",onKey);window.removeEventListener("hashchange",cleanup);};window.addEventListener("hashchange",cleanup,{once:true});
  area.querySelector("#arcade-left").onclick=()=>move(-1);area.querySelector("#arcade-right").onclick=()=>move(1);area.querySelector("#arcade-jump").onclick=jump;
- startButton.onclick=startCheckpoint;
- paint(0);updateHud();
- const oldCleanup=area.dataset.cleanup;
- area.dataset.cleanup="active";
- area.addEventListener("remove",()=>{running=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",onKey);},{once:true});
+ startButton.onclick=()=>{gate=0;gateOpen=false;started=false;finished=false;items=[];lane=1;lives=3;chips=0;score=0;seconds=0;renderGate();startButton.hidden=true;};
+ renderGate();paint(0);updateHud();
 }
-
-document.querySelector("#start-assessment").onclick=startAssessment;document.querySelector("#start-city-run").onclick=runCityGame;
-document.querySelectorAll(".district-open[data-district]").forEach(button=>button.addEventListener("click",()=>openDistrict(button.dataset.district)));
-cityUnlocks();renderMissions();document.querySelector("#run-best").textContent=progress.bestCityRun||0;
-const originalAward=award;award=function(id,label,xp){const result=originalAward(id,label,xp);cityUnlocks();renderMissions();return result};
-
-
-/* Phase 6: one consistent progress system and safe data management. */
-const progressSchemaVersion = 2;
-const achievementCatalog = [
-  ["Pattern Spotter","Complete How AI Learns","◈","fundamentals"],
-  ["Prompt Pro","Complete Ask Better Questions","⌘","tools"],
-  ["Responsible Thinker","Complete Use AI Responsibly","◎","ethics"],
-  ["Model Trainer","Train the fruit classifier","▦","trainer"],
-  ["Prompt Architect","Build a complete prompt","✳","forge"],
-  ["Fairness Investigator","Complete a bias investigation","◉","bias"],
-  ["City Explorer","Clear the first three city districts","⌖","city-explorer"],
-  ["Tower Climber","Clear Neural Network Tower","⌁","city-tower"],
-  ["Academy Graduate","Complete Academy Central","✦","city-central"],
-  ["City Runner","Finish a City Run","➜","city-run"],
-  ["Perfect Score","Earn 9/9 on the assessment","★","assessment-perfect"]
-];
 function normalizeProgress(data){
   const clean=freshProgress();
   if(!data||typeof data!=="object"||Array.isArray(data))return clean;
