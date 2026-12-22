@@ -169,7 +169,12 @@ progress=normalizeProgress(progress);
 function refreshAchievements(){
   const unlocked=new Set(progress.badges);
   achievementCatalog.forEach(([name,, ,key])=>{
-    if(progress.completed[key])unlocked.add(name);
+    let earned=!!progress.completed[key];
+    if(key==="city-explorer")earned=["city-data","city-prompt","city-ethics"].every(id=>!!progress.completed[id]);
+    if(key==="city-tower")earned=!!progress.completed["city-tower"];
+    if(key==="city-central")earned=!!progress.completed["city-central"];
+    if(key==="city-run")earned=!!progress.completed["city-run"];
+    if(earned)unlocked.add(name);
   });
   progress.badges=[...unlocked];
 }
@@ -225,7 +230,8 @@ function importProgressFile(file){
     try{
       const parsed=JSON.parse(String(reader.result));
       const data=parsed&&parsed.application==="AI Academy"?parsed.progress:parsed;
-      if(!data||typeof data!=="object"||!data.completed||typeof data.completed!=="object"||!Number.isFinite(data.xp)||data.xp<0)throw new Error("Invalid backup structure");
+      if(!data||typeof data!=="object"||Array.isArray(data)||!data.completed||typeof data.completed!=="object"||Array.isArray(data.completed)||!Number.isFinite(data.xp)||data.xp<0||data.xp>100000000)throw new Error("Invalid backup structure");
+      if(Object.keys(data.completed).length>500||Object.keys(data.missions||{}).length>100)throw new Error("Backup contains unexpected data");
       if(!confirm("Replace the progress saved in this browser with the selected AI Academy backup?"))return;
       progress=normalizeProgress(data);saveProgress();
       if(typeof cityUnlocks==="function")cityUnlocks();if(typeof renderMissions==="function")renderMissions();
@@ -236,7 +242,7 @@ function importProgressFile(file){
   reader.readAsText(file);
 }
 const importPicker=document.createElement("input");
-importPicker.type="file";importPicker.accept=".json,application/json";importPicker.hidden=true;
+importPicker.type="file";importPicker.accept=".json,application/json";importPicker.setAttribute("aria-label","Choose AI Academy progress backup");importPicker.hidden=true;
 importPicker.addEventListener("change",()=>{importProgressFile(importPicker.files&&importPicker.files[0]);importPicker.value=""});
 document.body.appendChild(importPicker);
 document.querySelector("#export-data").onclick=exportProgress;
