@@ -384,3 +384,29 @@ footer{align-items:center}
 /* Responsive fixes for the live neuron studio and daily discovery. */
 .neural-workshop-grid{grid-template-columns:minmax(0,1fr) minmax(0,.9fr);min-width:0}.neural-workshop-grid>*{min-width:0;max-width:100%}.neural-diagram,.neural-controls,.neural-result{min-width:0;max-width:100%;overflow-wrap:anywhere}.neural-diagram{width:100%;box-sizing:border-box}.neural-controls{box-sizing:border-box}.neural-output span,.neural-output b,.neural-result p,.neural-workshop-actions>span{overflow-wrap:anywhere;word-break:normal}.neural-workshop-actions{min-width:0;flex-wrap:wrap}.neural-workshop-actions button{flex:0 0 auto;max-width:100%}.discovery-panel p{position:relative;z-index:1;overflow-wrap:anywhere}.discovery-panel .button-link{position:relative;z-index:2}.discovery-panel.fact-updated p{animation:factReveal .28s ease}@keyframes factReveal{from{opacity:.35;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-width:700px){.neural-workshop-grid{grid-template-columns:minmax(0,1fr)}.neural-diagram{padding:16px}.neural-workshop-actions{align-items:stretch}.neural-workshop-actions button{width:100%}}
+
+
+/* Neural Network Studio: keep the diagram, readout, and controls inside their panels. */
+.neuron-layout{grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);min-width:0;align-items:stretch}
+.neuron-layout>*{min-width:0;max-width:100%;box-sizing:border-box}
+.neuron-controls{min-width:0}
+.neuron-controls label{min-width:0}
+.neuron-controls input[type=range]{min-width:0;max-width:100%}
+.neuron-visual{display:grid;grid-template-columns:minmax(0,1fr);justify-items:stretch;align-content:start;gap:15px;min-width:0;max-width:100%;overflow:hidden;box-sizing:border-box}
+.neuron-visual>.mini-label{display:block}
+.neuron-visual svg{display:block;width:100%;max-width:520px;height:auto;min-width:0;margin:0 auto;overflow:visible}
+.neuron-result{display:flex;flex-wrap:wrap;align-items:center;gap:clamp(16px,3vw,28px);width:100%;min-width:0;box-sizing:border-box}
+.neuron-result>div{min-width:0;flex:1 1 120px}
+.neuron-result strong{overflow-wrap:anywhere}
+.neuron-visual>p{min-width:0;max-width:100%;margin:0;overflow-wrap:anywhere;line-height:1.65}
+.neuron-visual>#neuron-reset{justify-self:start;max-width:100%}
+.neuron-visual svg path{stroke-linecap:round}
+.neuron-visual svg path[id^="edge-"]{transition:stroke .2s ease,stroke-width .2s ease,opacity .2s ease}
+.neuron-visual svg .neuron-core{filter:drop-shadow(0 0 10px rgba(155,123,255,.18))}
+.neuron-visual svg .neuron-output.active{filter:drop-shadow(0 0 12px rgba(56,201,165,.35))}
+@media(max-width:900px){.neuron-layout{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:700px){.neuron-visual{padding:14px}.neuron-result{gap:12px}.neuron-result>div{flex-basis:110px}.neuron-visual>#neuron-reset{width:100%}}
+@media(prefers-reduced-motion:no-preference){
+ .neuron-visual svg .neuron-output.active{animation:neuronPulse 1.8s ease-in-out infinite}
+ @keyframes neuronPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(56,201,165,.18))}50%{filter:drop-shadow(0 0 15px rgba(56,201,165,.48))}}
+}
