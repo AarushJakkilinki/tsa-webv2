@@ -177,10 +177,39 @@ function renderMissions(){const area=document.querySelector("#mission-list");if(
 function runCityGame(){
  const area=document.querySelector("#city-run-workspace");
  area.classList.remove("hidden");
- area.innerHTML='<div class="arcade-shell"><div class="arcade-heading"><div><span class="mini-label">CITY RUN / ARCADE MODE</span><h2>Make it to the skyline.</h2><p>Switch lanes, jump over barriers, and collect data chips. No trivia gates — just a quick reflex challenge.</p></div><div class="arcade-best">PERSONAL BEST <b id="arcade-best">'+(progress.bestCityRun||0)+'</b></div></div><div class="arcade-hud"><span>TIME <b id="arcade-time">45</b></span><span>DATA CHIPS <b id="arcade-chips">0</b></span><span>ENERGY <b id="arcade-lives">♥ ♥ ♥</b></span><span>SCORE <b id="arcade-score">0</b></span></div><canvas id="city-run-canvas" width="900" height="480" aria-label="Three lane runner game. Use left and right arrows to switch lanes and space or up arrow to jump."></canvas><div class="arcade-controls"><button type="button" id="arcade-left" aria-label="Move left">←</button><button type="button" id="arcade-jump">JUMP ↑</button><button type="button" id="arcade-right" aria-label="Move right">→</button></div><p class="arcade-instructions">KEYBOARD: ← → to switch lanes · SPACE or ↑ to jump · MOBILE: use the controls below</p><div class="arcade-message" id="arcade-message" aria-live="polite">Press Start Run when ready.</div><button type="button" class="button button-primary" id="arcade-start">Start Run ↗</button></div>';
+ area.innerHTML='<div class="arcade-shell"><div class="arcade-heading"><div><span class="mini-label">CITY RUN / ARCADE MODE</span><h2>Make it to the skyline.</h2><p>Switch lanes, jump over barriers, and collect data chips. Pass a five-question AI knowledge checkpoint to unlock the arcade run.</p></div><div class="arcade-best">PERSONAL BEST <b id="arcade-best">'+(progress.bestCityRun||0)+'</b></div></div><div class="arcade-hud"><span>TIME <b id="arcade-time">45</b></span><span>DATA CHIPS <b id="arcade-chips">0</b></span><span>ENERGY <b id="arcade-lives">♥ ♥ ♥</b></span><span>SCORE <b id="arcade-score">0</b></span></div><canvas id="city-run-canvas" width="900" height="480" aria-label="Three lane runner game. Use left and right arrows to switch lanes and space or up arrow to jump."></canvas><div class="arcade-controls"><button type="button" id="arcade-left" aria-label="Move left">←</button><button type="button" id="arcade-jump">JUMP ↑</button><button type="button" id="arcade-right" aria-label="Move right">→</button></div><p class="arcade-instructions">KEYBOARD: ← → to switch lanes · SPACE or ↑ to jump · MOBILE: use the controls below</p><div class="arcade-message" id="arcade-message" aria-live="polite">Press Start Run when ready.</div><button type="button" class="button button-primary" id="arcade-start">Start Run ↗</button></div>';
  area.scrollIntoView({behavior:"smooth"});
  const canvas=area.querySelector("#city-run-canvas"),ctx=canvas.getContext("2d");
  const timeEl=area.querySelector("#arcade-time"),chipsEl=area.querySelector("#arcade-chips"),livesEl=area.querySelector("#arcade-lives"),scoreEl=area.querySelector("#arcade-score"),message=area.querySelector("#arcade-message"),startButton=area.querySelector("#arcade-start");
+ area.insertAdjacentHTML("beforeend",'<section class="run-knowledge hidden" id="run-knowledge" aria-live="polite"><span class="mini-label">PRE-RUN CHECKPOINT / AI KNOWLEDGE</span><h3>Earn your launch clearance.</h3><p>Answer five quick questions on AI, data, prompting, and responsible use. Get at least 3 correct to unlock the run.</p><div class="run-knowledge-track" id="run-knowledge-track"></div><div id="run-knowledge-question"></div><div id="run-knowledge-feedback"></div><button type="button" class="button button-primary" id="run-knowledge-next" disabled>Next question →</button></section>');
+ const knowledge=[
+  ["What does a machine-learning model learn from training data?",["Patterns that can help it make predictions","Human emotions and experiences","A guarantee that every answer is correct"],0,"Training helps a model find patterns; it does not make it infallible."],
+  ["Why keep a separate test dataset?",["To make the training set larger","To check performance on unseen examples","To hide mistakes from users"],1,"A separate test set gives evidence about how the model handles new examples."],
+  ["Which prompt is most useful?",["Help me with science","Write something good","Compare solar and wind energy for a ninth-grade class in a 5-row table"],2,"Specific task, audience, and format make a prompt easier to follow."],
+  ["What is a risk of unrepresentative training data?",["It always makes models faster","Some groups may get less reliable results","It removes the need for testing"],1,"Missing or imbalanced examples can lead to uneven performance."],
+  ["What should you do before trusting an important AI claim?",["Verify it with reliable sources","Trust it if it sounds confident","Assume the newest answer is correct"],0,"Fluent wording is not proof. Check important claims independently."]
+ ];
+ let knowledgeIndex=0,knowledgeScore=0,knowledgeAnswered=false;
+ const quiz=area.querySelector("#run-knowledge"),quizQuestion=area.querySelector("#run-knowledge-question"),quizFeedback=area.querySelector("#run-knowledge-feedback"),quizNext=area.querySelector("#run-knowledge-next");
+ const renderKnowledge=()=>{
+  const q=knowledge[knowledgeIndex];knowledgeAnswered=false;
+  area.querySelector("#run-knowledge-track").innerHTML=knowledge.map((_,i)=>'<i class="'+(i<knowledgeIndex?"passed":i===knowledgeIndex?"current":"")+'"></i>').join("");
+  quizQuestion.innerHTML='<span class="mini-label">QUESTION '+(knowledgeIndex+1)+' / '+knowledge.length+' · '+knowledgeScore+' CORRECT</span><h3>'+q[0]+'</h3><div class="answer-list">'+q[1].map((option,i)=>'<button type="button" class="answer-option" data-run-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+option+'</button>').join("")+'</div>';
+  quizFeedback.innerHTML="";quizNext.disabled=true;
+  quizQuestion.querySelectorAll("[data-run-answer]").forEach(btn=>btn.onclick=()=>{
+   if(knowledgeAnswered)return;knowledgeAnswered=true;const chosen=Number(btn.dataset.runAnswer),correct=chosen===q[2];if(correct)knowledgeScore++;
+   quizQuestion.querySelectorAll("[data-run-answer]").forEach((b,i)=>{b.disabled=true;if(i===q[2])b.classList.add("correct");else if(i===chosen)b.classList.add("incorrect")});
+   quizFeedback.innerHTML='<p class="feedback">'+(correct?"Correct. ":"Not quite. ")+q[3]+'</p>';quizNext.disabled=false;quizNext.textContent=knowledgeIndex===knowledge.length-1?"See checkpoint result":"Next question →";
+  });
+ };
+ const beginRun=()=>{quiz.classList.add("hidden");lane=1;jumpUntil=0;lives=3;chips=0;score=0;seconds=45;spawn=0;tokenSpawn=0;items=[];hitFlash=0;running=true;startButton.hidden=true;message.textContent="Go! Collect the glowing data chips and dodge the barriers.";updateHud();last=performance.now();raf=requestAnimationFrame(loop)};
+ const startCheckpoint=()=>{startButton.hidden=true;quiz.classList.remove("hidden");renderKnowledge();quiz.scrollIntoView({behavior:"smooth",block:"nearest"})};
+ quizNext.onclick=()=>{
+  if(knowledgeIndex<knowledge.length-1){knowledgeIndex++;renderKnowledge();return;}
+  const passed=knowledgeScore>=3;
+  quiz.innerHTML='<span class="mini-label">KNOWLEDGE CHECKPOINT / COMPLETE</span><h3>'+knowledgeScore+' / 5 correct · '+(passed?"Launch clearance granted":"Review needed")+'</h3><p>'+(passed?"You passed the knowledge checkpoint. The arcade route is unlocked.":"You need at least 3 correct. Review the explanations and retry the checkpoint.")+'</p><button type="button" class="button button-primary" id="run-knowledge-action">'+(passed?"Start City Run ↗":"Retry checkpoint ↻")+'</button>';
+  quiz.querySelector("#run-knowledge-action").onclick=()=>{if(passed){beginRun()}else{knowledgeIndex=0;knowledgeScore=0;renderKnowledge()}};
+ };
  const laneX=[300,450,600];
  let lane=1,jumpUntil=0,lives=3,chips=0,score=0,seconds=45,last=0,spawn=0,tokenSpawn=0,items=[],running=false,raf=0,hitFlash=0;
  const roundRect=(x,y,w,h,r,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();};
@@ -240,9 +269,7 @@ function runCityGame(){
  const cleanup=()=>{running=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",onKey);window.removeEventListener("hashchange",cleanup);};
  window.addEventListener("hashchange",cleanup,{once:true});
  area.querySelector("#arcade-left").onclick=()=>move(-1);area.querySelector("#arcade-right").onclick=()=>move(1);area.querySelector("#arcade-jump").onclick=jump;
- startButton.onclick=()=>{
-  lane=1;jumpUntil=0;lives=3;chips=0;score=0;seconds=45;spawn=0;tokenSpawn=0;items=[];hitFlash=0;running=true;startButton.hidden=true;message.textContent="Go! Collect the glowing data chips and dodge the barriers.";updateHud();last=performance.now();raf=requestAnimationFrame(loop);
- };
+ startButton.onclick=startCheckpoint;
  paint(0);updateHud();
  const oldCleanup=area.dataset.cleanup;
  area.dataset.cleanup="active";
