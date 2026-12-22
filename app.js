@@ -233,7 +233,7 @@ function runCityGame(){
  };
 
  cityRunKeyHandler=event=>{
-  if(!runStarted||locked)return;
+  if(!runStarted||locked||!area.contains(event.target))return;
   const buttons=[...area.querySelectorAll("[data-run-answer]")];
   if(!buttons.length)return;
   if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
