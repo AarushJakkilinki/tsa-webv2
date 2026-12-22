@@ -487,7 +487,45 @@ const cityCampaigns = {
  ["After launch, what should the team continue doing?",["Monitor performance, gather feedback, and re-evaluate risks","Assume the first test lasts forever","Stop checking once the tool is popular"],0,"AI systems and real-world conditions change. Ongoing monitoring helps identify new failures and risks."]
  ]}
 };
+function openDataWorkshop(){
+ const area=document.querySelector("#city-challenge");if(!area)return;
+ area.classList.remove("hidden");
+ const records=[
+  {id:"A-014",sample:"Clear photo · cat",label:"CAT",note:"Sharp image; subject is easy to identify.",action:"keep",why:"This is a clear, correctly labeled example. Keep it in the training set."},
+  {id:"B-032",sample:"Clear photo · dog",label:"CAT",note:"The image clearly shows a dog, not a cat.",action:"fix",why:"The image is useful, but its label is wrong. Correct the label before training."},
+  {id:"C-018",sample:"Clear photo · cat",label:"CAT",note:"Exact duplicate of record A-014.",action:"remove",why:"Exact duplicates can give one example too much influence. Remove the repeated copy."},
+  {id:"D-041",sample:"Dark, blurry photo",label:"DOG",note:"The subject is difficult to identify confidently.",action:"review",why:"Do not guess a label. Set this example aside for a person to review."},
+  {id:"E-006",sample:"Clear photo · dog",label:"DOG",note:"Different angle and background; label matches.",action:"keep",why:"This is a useful, varied example with a correct label. Keep it."},
+  {id:"F-022",sample:"Clear photo · cat",label:"DOG",note:"The subject is clearly a cat.",action:"fix",why:"Correct the label to CAT. Incorrect labels teach the model the wrong pattern."}
+ ];
+ const actionLabels={keep:"Keep",fix:"Correct label",remove:"Remove duplicate",review:"Flag for review"};
+ let decisions={},score=0;
+ const render=()=>{
+  const complete=Object.keys(decisions).length;
+  area.innerHTML='<div class="data-workshop"><div class="district-run-head"><div><span class="mini-label">DATA DISTRICT / HANDS-ON DATA AUDIT</span><h2>Clean the training dataset.</h2><p>You're reviewing examples before a model learns from them. Choose what should happen to each record—keep it, correct it, remove a duplicate, or send it for review.</p></div><div class="district-run-score"><b>'+complete+' / 6</b><small>RECORDS REVIEWED</small></div></div><div class="data-audit-progress"><span style="width:'+(complete/6*100)+'%"></span></div><div class="data-record-list">'+records.map((r,i)=>'<article class="data-record '+(decisions[i]?"reviewed":"")+'"><div class="data-record-id">'+r.id+'</div><div class="data-record-info"><b>'+r.sample+'</b><span>Current label: <strong>'+r.label+'</strong></span><small>'+r.note+'</small><p class="data-record-feedback" id="data-record-feedback-'+i+'">'+(decisions[i]?decisions[i].message:"Choose the right data action below.")+'</p></div><div class="data-record-actions">'+Object.keys(actionLabels).map(action=>'<button type="button" class="data-action '+(decisions[i]?.action===action?"chosen":"")+'" data-clean-index="'+i+'" data-clean-action="'+action+'" '+(decisions[i]?"disabled":"")+'>'+actionLabels[action]+'</button>').join("")+'</div></article>').join("")+'</div><div id="data-audit-result" aria-live="polite"></div><div class="data-audit-footer"><span>'+score+' correct decisions so far</span><button type="button" class="button button-outline" id="data-audit-reset">Reset audit</button></div></div>';
+  area.querySelectorAll("[data-clean-action]").forEach(button=>button.onclick=()=>{
+   const i=Number(button.dataset.cleanIndex);if(decisions[i])return;
+   const record=records[i],action=button.dataset.cleanAction,correct=action===record.action;
+   if(correct)score++;
+   decisions[i]={action,correct,message:(correct?"Good call. ":"Not quite. ")+record.why};
+   render();
+   if(Object.keys(decisions).length===records.length)finish();
+  });
+  area.querySelector("#data-audit-reset").onclick=()=>{decisions={};score=0;render()};
+ };
+ const finish=()=>{
+  const passed=score>=4;
+  area.querySelector("#data-audit-result").innerHTML='<section class="data-audit-report"><span class="mini-label">DATASET AUDIT / '+(passed?"PASSED":"REVIEW NEEDED")+'</span><h3>'+score+' of 6 decisions correct</h3><p>'+(passed?"Your dataset is in better shape: you kept useful examples, corrected labels, removed a duplicate, and flagged uncertain data.":"Review the feedback on each record and try the audit again. A reliable model starts with reliable examples.")+'</p><button type="button" class="button button-primary" id="data-audit-done">Return to AI City ↗</button><button type="button" class="button button-outline" id="data-audit-retry">Run audit again</button></section>';
+  if(passed&&!progress.completed["city-data"])award("city-data","Data District completed",20);
+  cityUnlocks();
+  area.querySelector("#data-audit-done").onclick=()=>{area.classList.add("hidden");document.querySelector(".city-map-shell").scrollIntoView({behavior:"smooth"})};
+  area.querySelector("#data-audit-retry").onclick=()=>{decisions={};score=0;render()};
+ };
+ render();area.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function openDistrict(id){
+ if(id==="data"){openDataWorkshop();return;}
  const campaign=cityCampaigns[id];if(!campaign)return;
  const area=document.querySelector("#city-challenge");area.classList.remove("hidden");
  let step=0,correctCount=0,locked=false;
