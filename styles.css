@@ -436,3 +436,41 @@ footer{align-items:center}
  .ambient-one,.ambient-two,.signal-orbit.orbit-one,.signal-orbit.orbit-two,.signal-core{animation:none!important}
  .nav-link:after{transition:none}
 }
+
+
+/* Prompt Forge: visible score, useful feedback, and a clear quality checklist. */
+.forge-score-ring{display:flex;align-items:baseline;gap:5px;margin:20px 0 12px;color:#8fe4e8}
+.forge-score-ring strong{font:600 48px var(--display);letter-spacing:-2px;color:#e8fbff}
+.forge-score-ring span{font:10px var(--mono);color:#88a5bd}
+.forge-preview .quality-meter,.prompt-live-preview .quality-meter{height:8px;margin:12px 0;background:#263b50;border-radius:10px;overflow:hidden}
+#quality-fill,#city-prompt-meter{display:block;height:100%;width:0;background:linear-gradient(90deg,#d99b58,#58c9d9,#56d9ae);transition:width .25s ease}
+.forge-checklist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:0;margin:16px 0;list-style:none}
+.forge-checklist li{padding:8px 10px;border:1px solid #2a4058;border-radius:5px;color:#8fa5bb;font-size:10px}
+.forge-checklist li.met{border-color:#286c60;background:#102f2d;color:#9cebd4}
+#quality-feedback,#city-prompt-feedback{min-height:38px;color:#b8cadd;font-size:11px;line-height:1.6}
+#complete-forge:disabled,#city-prompt-complete:disabled{opacity:.4;cursor:not-allowed}
+.prompt-live-preview{min-width:0}
+.prompt-live-preview pre{overflow-wrap:anywhere;white-space:pre-wrap;max-height:360px;overflow:auto}
+@media(max-width:600px){.forge-checklist{grid-template-columns:1fr}}
+
+/* City Run knowledge checkpoint before the arcade begins. */
+.run-knowledge{margin:20px 0;padding:22px;border:1px solid #355773;border-radius:10px;background:radial-gradient(ellipse at 90% 0,#1b3d54 0,transparent 40%),#0e1c2e}
+.run-knowledge h3{margin:12px 0;font:500 22px var(--display);color:#eaf7ff}
+.run-knowledge>p{color:#a7bbce;font-size:12px;line-height:1.7}
+.run-knowledge-track{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:17px 0}
+.run-knowledge-track i{height:5px;border-radius:6px;background:#2b4055}
+.run-knowledge-track i.current{background:#a68aff}
+.run-knowledge-track i.passed{background:#4ed0a8}
+#run-knowledge-question h3{font-size:18px;line-height:1.5}
+#run-knowledge-feedback{min-height:30px}
+#run-knowledge-next{margin-top:12px}
+#run-knowledge-next:disabled{opacity:.4;cursor:not-allowed}
+
+/* Data District now has a visible illustrated dataset motif rather than an empty-looking tile. */
+.data-emblem{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 50%,#2b6b78 0,#15364c 48%,#101d31 100%);border:1px solid #4c9ca8;color:#d7fbff;font-size:28px}
+.data-emblem:before{content:"";position:absolute;width:46px;height:34px;border:1px solid #7ee1db;border-radius:4px;background:linear-gradient(90deg,transparent 30%,#7ee1db22 30% 33%,transparent 33% 66%,#7ee1db22 66% 69%,transparent 69%),linear-gradient(0deg,transparent 30%,#7ee1db22 30% 34%,transparent 34% 66%,#7ee1db22 66% 70%,transparent 70%);box-shadow:0 0 20px #43d9e844}
+.data-emblem:after{content:"";position:absolute;right:7px;top:6px;width:8px;height:8px;border-radius:50%;background:#65e2bd;box-shadow:0 0 12px #65e2bd}
+.district-data:after{content:"";position:absolute;z-index:0;left:13%;bottom:14%;width:48px;height:42px;border:1px solid #64d8d0;border-radius:6px;background:linear-gradient(90deg,transparent 31%,#64d8d044 31% 34%,transparent 34% 66%,#64d8d044 66% 69%,transparent 69%),linear-gradient(0deg,transparent 30%,#64d8d044 30% 34%,transparent 34% 66%,#64d8d044 66% 70%,transparent 70%);box-shadow:0 0 24px #43d9e833;opacity:.7;pointer-events:none}
+.district-data .map-pin,.district-data b,.district-data small,.district-data em{z-index:1}
+.district-card .data-emblem{box-shadow:0 0 28px #3bd6c522}
+@media(max-width:600px){.district-data:after{left:6%;bottom:4%;opacity:.4}}
