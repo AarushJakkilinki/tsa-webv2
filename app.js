@@ -358,3 +358,8 @@ function cityUnlocks(){
   const count=document.querySelector("#city-cleared-count");if(count)count.textContent=Object.values(done).filter(Boolean).length+" / 5";
 }
 cityUnlocks();
+
+/* The map pins are real controls, not decorative markers. */
+document.querySelectorAll(".map-district[data-district]").forEach(button=>{
+  button.addEventListener("click",()=>openDistrict(button.dataset.district));
+});
