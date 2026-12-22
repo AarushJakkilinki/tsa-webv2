@@ -41,7 +41,8 @@ function openForge(){const area=document.querySelector("#lab-workspace");area.cl
 function openBias(){const area=document.querySelector("#lab-workspace");area.classList.remove("hidden");area.innerHTML='<span class="mini-label">EXPERIMENT 03 / BIAS DETECTIVE</span><h2>Case file 01: The hiring filter.</h2><p>A fictional company uses an AI tool to sort job applications. The tool was trained on ten years of past hiring decisions. Most people hired during those years came from a small group of schools.</p><div class="case-evidence"><div><span class="mini-label">EVIDENCE A</span><h3>Historical records</h3><p>Past hiring data heavily favors a limited set of schools.</p></div><div><span class="mini-label">EVIDENCE B</span><h3>New applicants</h3><p>Qualified applicants from other schools are frequently ranked lower.</p></div></div><h3>What is the main concern?</h3><div class="answer-list"><button class="answer-option" data-case="0">The system may repeat patterns in biased historical data.</button><button class="answer-option" data-case="1">The system is guaranteed to select the most qualified person.</button><button class="answer-option" data-case="2">The system needs a faster computer.</button></div><div id="bias-feedback"></div><button class="button button-primary" id="bias-complete" disabled>Complete investigation · 30 XP</button>';document.querySelectorAll("[data-case]").forEach(button=>button.onclick=()=>{document.querySelectorAll("[data-case]").forEach(b=>b.disabled=true);const correct=button.dataset.case==="0";button.classList.add(correct?"correct":"incorrect");document.querySelector("#bias-feedback").innerHTML='<p class="feedback">'+(correct?"Good investigation. ":"Look again at the evidence. ")+"Historical decisions may contain unfair patterns. A responsible response would audit outcomes across groups, improve the data, and keep human oversight.</p>";document.querySelector("#bias-complete").disabled=!correct});document.querySelector("#bias-complete").onclick=()=>award("bias","Bias Detective case",30);area.scrollIntoView({behavior:"smooth"})}
 const cityQuestions={data:{title:"Data District · Pattern Patrol",question:"A weather model was trained using only summer temperatures. What is a likely weakness?",answers:["It may struggle to predict winter conditions","It will always predict the same temperature","It no longer needs data"],correct:0,why:"The training examples do not cover winter conditions, so the model may not generalize well."},prompt:{title:"Prompt Plaza · Clarity Check",question:"Which instruction gives the most useful context?",answers:["Do it better","Write a short, beginner-friendly explanation of how a battery stores energy","Tell me everything"],correct:1,why:"A specific task and audience help define the expected response."},ethics:{title:"Ethics Avenue · Responsible Choice",question:"A school wants to use AI to review student work. What should it do first?",answers:["Use the tool without telling anyone","Check privacy, accuracy, fairness, and keep human review","Let the AI make every final decision"],correct:1,why:"A responsible system needs safeguards, transparency, and human oversight."}};
 function openDistrict(id){const item=cityQuestions[id],area=document.querySelector("#city-challenge");area.classList.remove("hidden");area.innerHTML='<span class="mini-label">CITY DISTRICT CHALLENGE</span><h2>'+item.title+'</h2><p>'+item.question+'</p><div class="answer-list">'+item.answers.map((a,i)=>'<button class="answer-option" data-city="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join("")+'</div><div id="city-feedback"></div>';document.querySelectorAll("[data-city]").forEach(button=>button.onclick=()=>{document.querySelectorAll("[data-city]").forEach(b=>b.disabled=true);const correct=Number(button.dataset.city)===item.correct;button.classList.add(correct?"correct":"incorrect");document.querySelector("#city-feedback").innerHTML='<p class="feedback">'+(correct?"District cleared! ":"Not quite. ")+item.why+'</p>';if(correct)award("city-"+id,item.title,20)});area.scrollIntoView({behavior:"smooth"})}
-document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",()=>document.querySelector(".main-nav").classList.remove("open")));document.querySelector("#menu-toggle").onclick=()=>document.querySelector(".main-nav").classList.toggle("open");window.addEventListener("hashchange",navigate);document.querySelectorAll(".lesson-start").forEach(button=>button.addEventListener("click",()=>openLesson(button.dataset.lesson)));document.querySelector("#back-explore").onclick=()=>location.hash="explore";document.querySelector("#open-trainer").onclick=openTrainer;document.querySelector("#open-forge").onclick=openForge;document.querySelector("#open-bias").onclick=openBias;document.querySelectorAll(".district-open").forEach(button=>button.onclick=()=>openDistrict(button.dataset.district));document.querySelector("#new-fact").onclick=()=>{const current=document.querySelector(".discovery-panel p").textContent;let next;do{next=facts[Math.floor(Math.random()*facts.length)]}while(next===current);document.querySelector(".discovery-panel p").textContent=next};document.querySelector("#export-data").onclick=()=>{const blob=new Blob([JSON.stringify(progress,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="ai-academy-progress.json";link.click();URL.revokeObjectURL(url)};document.querySelector("#reset-data").onclick=()=>{if(confirm("Reset all AI Academy progress saved in this browser? This cannot be undone.")){progress=freshProgress();saveProgress();showToast("Progress reset.")}};navigate();renderProgress();\n
+document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",()=>document.querySelector(".main-nav").classList.remove("open")));document.querySelector("#menu-toggle").onclick=()=>document.querySelector(".main-nav").classList.toggle("open");window.addEventListener("hashchange",navigate);document.querySelectorAll(".lesson-start").forEach(button=>button.addEventListener("click",()=>openLesson(button.dataset.lesson)));document.querySelector("#back-explore").onclick=()=>location.hash="explore";document.querySelector("#open-trainer").onclick=openTrainer;document.querySelector("#open-forge").onclick=openForge;document.querySelector("#open-bias").onclick=openBias;document.querySelectorAll(".district-open").forEach(button=>button.onclick=()=>openDistrict(button.dataset.district));document.querySelector("#new-fact").onclick=()=>{const current=document.querySelector(".discovery-panel p").textContent;let next;do{next=facts[Math.floor(Math.random()*facts.length)]}while(next===current);document.querySelector(".discovery-panel p").textContent=next};document.querySelector("#export-data").onclick=()=>{const blob=new Blob([JSON.stringify(progress,null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="ai-academy-progress.json";link.click();URL.revokeObjectURL(url)};document.querySelector("#reset-data").onclick=()=>{if(confirm("Reset all AI Academy progress saved in this browser? This cannot be undone.")){progress=freshProgress();saveProgress();showToast("Progress reset.")}};navigate();renderProgress();
+
 /* Phase 3: deeper, measurable AI Lab experiments.
    These functions replace the first-pass lab interactions above. */
 function openTrainer(){
@@ -134,3 +135,124 @@ document.querySelector("#start-assessment").onclick=startAssessment;document.que
 document.querySelectorAll(".district-open[data-district]").forEach(button=>button.addEventListener("click",()=>openDistrict(button.dataset.district)));
 cityUnlocks();renderMissions();document.querySelector("#run-best").textContent=progress.bestCityRun||0;
 const originalAward=award;award=function(id,label,xp){const result=originalAward(id,label,xp);cityUnlocks();renderMissions();return result};
+
+
+/* Phase 6: one consistent progress system and safe data management. */
+const progressSchemaVersion = 2;
+const achievementCatalog = [
+  ["Pattern Spotter","Complete How AI Learns","◈","fundamentals"],
+  ["Prompt Pro","Complete Ask Better Questions","⌘","tools"],
+  ["Responsible Thinker","Complete Use AI Responsibly","◎","ethics"],
+  ["Model Trainer","Train the fruit classifier","▦","trainer"],
+  ["Prompt Architect","Build a complete prompt","✳","forge"],
+  ["Fairness Investigator","Complete a bias investigation","◉","bias"],
+  ["City Explorer","Clear the first three city districts","⌖","city-explorer"],
+  ["Tower Climber","Clear Neural Network Tower","⌁","city-tower"],
+  ["Academy Graduate","Complete Academy Central","✦","city-central"],
+  ["City Runner","Finish a City Run","➜","city-run"],
+  ["Perfect Score","Earn 9/9 on the assessment","★","assessment-perfect"]
+];
+function normalizeProgress(data){
+  const clean=freshProgress();
+  if(!data||typeof data!=="object"||Array.isArray(data))return clean;
+  clean.xp=Number.isFinite(data.xp)&&data.xp>=0?Math.floor(data.xp):0;
+  clean.completed=data.completed&&typeof data.completed==="object"&&!Array.isArray(data.completed)?data.completed:{};
+  clean.badges=Array.isArray(data.badges)?data.badges.filter(x=>typeof x==="string"):[];
+  clean.history=Array.isArray(data.history)?data.history.filter(x=>x&&typeof x.label==="string").slice(0,20):[];
+  clean.bestClassifier=Number.isFinite(data.bestClassifier)?Math.max(0,data.bestClassifier):0;
+  clean.bestCityRun=Number.isFinite(data.bestCityRun)?Math.max(0,data.bestCityRun):0;
+  clean.missions=data.missions&&typeof data.missions==="object"&&!Array.isArray(data.missions)?data.missions:{};
+  clean.schemaVersion=progressSchemaVersion;
+  return clean;
+}
+progress=normalizeProgress(progress);
+function refreshAchievements(){
+  const unlocked=new Set(progress.badges);
+  achievementCatalog.forEach(([name,, ,key])=>{
+    if(progress.completed[key])unlocked.add(name);
+  });
+  progress.badges=[...unlocked];
+}
+function saveProgress(){
+  progress=normalizeProgress(progress);
+  refreshAchievements();
+  try{localStorage.setItem(STORAGE_KEY,JSON.stringify(progress))}
+  catch(error){showToast("Storage is unavailable. Export a backup before leaving.");}
+  renderProgress();
+}
+award=function(id,label,xp){
+  if(progress.completed[id])return false;
+  progress.completed[id]=true;
+  progress.xp+=Math.max(0,Number(xp)||0);
+  progress.history.unshift({label:String(label),xp:Math.max(0,Number(xp)||0),date:new Date().toLocaleDateString()});
+  progress.history=progress.history.slice(0,20);
+  saveProgress();
+  showToast((xp?("+"+xp+" XP · "):"")+label+" complete");
+  if(typeof cityUnlocks==="function")cityUnlocks();
+  if(typeof renderMissions==="function")renderMissions();
+  return true;
+};
+function renderProgress(){
+  const level=levelInfo(),done=Object.keys(progress.completed).filter(key=>progress.completed[key]).length;
+  const set=(selector,value)=>{const node=document.querySelector(selector);if(node)node.textContent=value};
+  set("#nav-level","LEVEL "+String(level.number).padStart(2,"0"));set("#nav-xp",progress.xp+" XP");
+  set("#home-level","LEVEL "+String(level.number).padStart(2,"0"));const homeXp=document.querySelector("#home-xp");if(homeXp)homeXp.innerHTML=progress.xp+' <small>XP</small>';
+  set("#next-level",level.number===8?"Highest level reached":(level.target-progress.xp)+" XP to "+level.next);
+  const bar=document.querySelector("#xp-bar");if(bar)bar.style.width=(level.number===8?100:Math.min(100,(progress.xp-level.base)/(level.target-level.base)*100))+"%";
+  set("#progress-count",done+" activities completed");set("#xp-next",progress.xp+" / "+level.target+" XP");
+  set("#journey-xp",progress.xp+" XP");set("#journey-level",String(level.number).padStart(2,"0")+" · "+level.name);
+  set("#journey-next",level.number===8?"Top level achieved":(level.target-progress.xp)+" XP to "+level.next);set("#journey-done",done);
+  ["fundamentals","tools","ethics"].forEach(id=>{const node=document.querySelector("#status-"+id);if(node){node.textContent=progress.completed[id]?"COMPLETED":"NOT STARTED";node.classList.toggle("done",!!progress.completed[id])}});
+  const badgesArea=document.querySelector("#badge-list");
+  if(badgesArea)badgesArea.innerHTML=achievementCatalog.map(([name,desc,mark,key])=>{const earned=progress.badges.includes(name)||!!progress.completed[key];return '<div class="badge-item '+(earned?"earned":"locked")+'"><span class="badge-mark">'+mark+'</span><span><b>'+name+'</b><small>'+desc+'</small></span></div>'}).join("");
+  const historyArea=document.querySelector("#activity-list");
+  if(historyArea)historyArea.innerHTML=progress.history.length?progress.history.map(item=>'<div class="activity-entry"><i>✦</i><span><b>'+escapeHtml(item.label)+'</b><small>'+escapeHtml(item.date||"")+' · +'+(Number(item.xp)||0)+' XP</small></span></div>').join(""):'<p class="muted">Your first completed activity will appear here.</p>';
+  const best=document.querySelector("#run-best");if(best)best.textContent=progress.bestCityRun||0;
+}
+function exportProgress(){
+  const backup={application:"AI Academy",schemaVersion:progressSchemaVersion,exportedAt:new Date().toISOString(),progress};
+  const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob),link=document.createElement("a");
+  link.href=url;link.download="ai-academy-progress-backup.json";document.body.appendChild(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+  showToast("Progress backup exported.");
+}
+function importProgressFile(file){
+  if(!file)return;
+  if(file.size>1024*1024){showToast("That backup is too large to import.");return}
+  const reader=new FileReader();
+  reader.onload=()=>{
+    try{
+      const parsed=JSON.parse(String(reader.result));
+      const data=parsed&&parsed.application==="AI Academy"?parsed.progress:parsed;
+      if(!data||typeof data!=="object"||!data.completed||typeof data.completed!=="object"||!Number.isFinite(data.xp)||data.xp<0)throw new Error("Invalid backup structure");
+      if(!confirm("Replace the progress saved in this browser with the selected AI Academy backup?"))return;
+      progress=normalizeProgress(data);saveProgress();
+      if(typeof cityUnlocks==="function")cityUnlocks();if(typeof renderMissions==="function")renderMissions();
+      showToast("Progress backup restored.");
+    }catch(error){showToast("That file is not a valid AI Academy progress backup.");}
+  };
+  reader.onerror=()=>showToast("The backup file could not be read.");
+  reader.readAsText(file);
+}
+const importPicker=document.createElement("input");
+importPicker.type="file";importPicker.accept=".json,application/json";importPicker.hidden=true;
+importPicker.addEventListener("change",()=>{importProgressFile(importPicker.files&&importPicker.files[0]);importPicker.value=""});
+document.body.appendChild(importPicker);
+document.querySelector("#export-data").onclick=exportProgress;
+const dataTools=document.querySelector(".data-tools > div:last-child");
+if(dataTools&&!document.querySelector("#import-data")){
+  const importButton=document.createElement("button");importButton.className="button button-outline";importButton.id="import-data";importButton.textContent="Import backup";
+  dataTools.insertBefore(importButton,document.querySelector("#export-data"));
+  importButton.addEventListener("click",()=>importPicker.click());
+}
+document.querySelector("#reset-data").onclick=()=>{
+  if(confirm("Reset all AI Academy progress saved in this browser? This cannot be undone. Export a backup first if you may want to restore it.")){
+    progress=freshProgress();progress.schemaVersion=progressSchemaVersion;saveProgress();
+    if(typeof cityUnlocks==="function")cityUnlocks();if(typeof renderMissions==="function")renderMissions();
+    showToast("Progress reset.");
+  }
+};
+renderProgress();
+if(typeof cityUnlocks==="function")cityUnlocks();
+if(typeof renderMissions==="function")renderMissions();
