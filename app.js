@@ -206,7 +206,7 @@ function runCityGame(){
   });
   score=Math.max(score,Math.floor((45-seconds)*2)+chips*25);
   updateHud();paint(now);
-  if(lives<=0||seconds<=0){end(seconds>0&&lives>0);return;}
+  if(lives<=0||seconds<=0){end(lives>0);return;}
   raf=requestAnimationFrame(loop);
  }
  function move(dir){if(running)lane=Math.max(0,Math.min(2,lane+dir));}
