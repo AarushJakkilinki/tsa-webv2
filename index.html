@@ -30,11 +30,10 @@
           <div class="hero-actions"><a class="button button-primary" href="#explore">Enter the academy <span>↗</span></a><a class="button button-quiet" href="#lab">Open the AI Lab <span>⌁</span></a></div>
           <div class="hero-proof"><div class="proof-avatars"><i>A</i><i>I</i><i>+</i></div><span>Learn at your pace. Build real understanding.</span></div>
         </div>
-        <div class="hero-art" aria-label="Abstract animated neural network illustration">
-          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
-          <div class="core"><span class="core-eye">AI</span><span class="core-caption">NEURAL CORE</span></div>
-          <span class="node node-a">DATA</span><span class="node node-b">LEARN</span><span class="node node-c">CREATE</span><span class="node node-d">ETHICS</span>
-          <span class="art-coordinate">SYSTEM 01 / ACTIVE</span>
+        <div class="hero-art home-simulator" aria-label="Interactive AI pattern simulator">
+          <div class="simulator-top"><span><i></i> LIVE MODEL PLAYGROUND</span><small>LOCAL SIMULATION / 01</small></div>
+          <div class="simulator-visual"><div class="simulator-grid"></div><div class="signal-orbit orbit-one"></div><div class="signal-orbit orbit-two"></div><div class="signal-core" id="signal-core">AI</div><span class="signal-tag tag-a">INPUT</span><span class="signal-tag tag-b">PATTERN</span><span class="signal-tag tag-c">OUTPUT</span></div>
+          <div class="simulator-controls"><div><b>Choose a signal</b><small>Change the input and run a prediction.</small></div><div class="signal-options"><button type="button" class="signal-choice active" data-signal="sun">☀ Sunny</button><button type="button" class="signal-choice" data-signal="rain">☂ Rainy</button><button type="button" class="signal-choice" data-signal="cloud">☁ Cloudy</button></div><button type="button" class="button button-primary simulator-run" id="run-simulator">Run model <span>↗</span></button><p id="simulator-result" aria-live="polite">The model is waiting for an input.</p></div>
         </div>
       </div>
 
@@ -74,19 +73,30 @@
     </section>
 
     <section class="page" id="city">
-      <div class="page-heading"><div class="eyebrow">THE WORLD OF AI / 03</div><h1>Welcome to <span class="gradient-text">AI City.</span></h1><p>Explore a connected learning world. Each district has a five-part mission, clues to inspect, and a final score to earn. Clear the route to unlock the advanced skyline.</p></div>
-      <div class="city-scene"><div class="city-sky"><span class="city-sun"></span><span class="skyline s-one"></span><span class="skyline s-two"></span><span class="skyline s-three"></span><span class="skyline s-four"></span><span class="skyline s-five"></span><div class="city-label">AI CITY <small>THE KNOWLEDGE NETWORK · FIVE DISTRICTS</small></div><div class="city-terminal"><span>LIVE NETWORK</span><b>05</b><small>DISTRICTS</small></div></div><div class="city-road"><span>MAIN CIRCUIT</span><i></i><i></i><i></i><span class="road-destination">LEARN → TEST → BUILD</span></div></div>
-      <div class="district-grid">
-        <article class="district-card"><span class="district-id">DISTRICT 01</span><div class="district-emblem data-emblem">▦</div><h3>Data District</h3><p>Discover how examples become patterns and predictions.</p><button class="button button-outline district-open" data-district="data">Enter district ↗</button></article>
-        <article class="district-card"><span class="district-id">DISTRICT 02</span><div class="district-emblem prompt-emblem">⌘</div><h3>Prompt Plaza</h3><p>Turn vague instructions into clear, useful prompts.</p><button class="button button-outline district-open" data-district="prompt">Enter district ↗</button></article>
-        <article class="district-card"><span class="district-id">DISTRICT 03</span><div class="district-emblem ethics-emblem">◉</div><h3>Ethics Avenue</h3><p>Make thoughtful choices about fairness and privacy.</p><button class="button button-outline district-open" data-district="ethics">Enter district ↗</button></article>
-        <article class="district-card locked" id="district-tower"><span class="district-id">DISTRICT 04 · LOCKED</span><div class="district-emblem neural-emblem">⌁</div><h3>Neural Network Tower</h3><p>Advanced challenges unlock after all three lessons.</p><button class="button button-outline district-open" data-district="tower" disabled>Complete all lessons first</button></article>
-        <article class="district-card locked" id="district-central"><span class="district-id">DISTRICT 05 · LOCKED</span><div class="district-emblem final-emblem">✦</div><h3>Academy Central</h3><p>Your final combined challenge awaits at the center.</p><button class="button button-outline district-open" data-district="central" disabled>Complete the Tower first</button></article>
+      <div class="page-heading city-heading"><div class="eyebrow">THE WORLD OF AI / EXPLORE THE NETWORK</div><h1>One city. <span class="gradient-text">Five ways to think.</span></h1><p>AI City is a playable learning map. Pick a district, clear five field tests, and build enough knowledge to reach the advanced skyline.</p></div>
+      <div class="city-commandbar"><div><span class="command-live"></span><b>ACADEMY NETWORK ONLINE</b><small>LOCAL LEARNING SIMULATION</small></div><div class="city-command-stats"><span><b id="city-cleared-count">0 / 5</b><small>DISTRICTS CLEARED</small></span><span><b>25</b><small>FIELD TESTS</small></span><span><b>03</b><small>ENERGY CORES</small></span></div></div>
+      <div class="city-map-shell">
+        <div class="city-map-heading"><div><span class="mini-label">INTERACTIVE CITY MAP</span><h2>Choose your next destination.</h2></div><span class="map-legend"><i></i> AVAILABLE <i class="locked-dot"></i> LOCKED</span></div>
+        <div class="city-map" role="group" aria-label="AI City district map">
+          <svg class="city-roads" viewBox="0 0 1000 430" preserveAspectRatio="none" aria-hidden="true"><path d="M130 315 L320 220 L500 315 L690 200 L865 100 M320 220 L380 70 L690 200 M500 315 L700 360 L865 100" /><path class="road-dash" d="M130 315 L320 220 L500 315 L690 200 L865 100" /></svg>
+          <div class="map-water water-one"></div><div class="map-water water-two"></div>
+          <button class="map-district district-data" data-district="data"><span class="map-pin">01</span><b>Data District</b><small>THE PATTERN YARD</small><em>ENTER ↗</em></button>
+          <button class="map-district district-prompt" data-district="prompt"><span class="map-pin">02</span><b>Prompt Plaza</b><small>THE SIGNAL SQUARE</small><em>ENTER ↗</em></button>
+          <button class="map-district district-ethics" data-district="ethics"><span class="map-pin">03</span><b>Ethics Avenue</b><small>THE TRUST QUARTER</small><em>ENTER ↗</em></button>
+          <button class="map-district district-tower locked" data-district="tower" id="map-tower" disabled><span class="map-pin">04</span><b>Neural Tower</b><small>ADVANCED SYSTEMS</small><em>LOCKED</em></button>
+          <button class="map-district district-central locked" data-district="central" id="map-central" disabled><span class="map-pin">05</span><b>Academy Central</b><small>THE FINAL REVIEW</small><em>LOCKED</em></button>
+          <div class="map-compass">N <span>↑</span></div><div class="map-coordinate">GRID 04 · NETWORK ZONE</div>
+        </div>
+      </div>
+      <div class="district-grid city-district-grid">
+        <article class="district-card"><span class="district-id">DISTRICT 01 / OPEN</span><div class="district-emblem data-emblem">▦</div><h3>Data District</h3><p>Investigate training examples, missing data, labels, and model testing.</p><div class="district-card-foot"><span>5 FIELD TESTS</span><button class="button button-outline district-open" data-district="data">Enter district ↗</button></div></article>
+        <article class="district-card"><span class="district-id">DISTRICT 02 / OPEN</span><div class="district-emblem prompt-emblem">⌘</div><h3>Prompt Plaza</h3><p>Build clear instructions, add context, and verify what AI gives back.</p><div class="district-card-foot"><span>5 FIELD TESTS</span><button class="button button-outline district-open" data-district="prompt">Enter district ↗</button></div></article>
+        <article class="district-card"><span class="district-id">DISTRICT 03 / OPEN</span><div class="district-emblem ethics-emblem">◉</div><h3>Ethics Avenue</h3><p>Make decisions about privacy, fairness, accountability, and trust.</p><div class="district-card-foot"><span>5 FIELD TESTS</span><button class="button button-outline district-open" data-district="ethics">Enter district ↗</button></div></article>
+        <article class="district-card locked" id="district-tower"><span class="district-id">DISTRICT 04 · LOCKED</span><div class="district-emblem neural-emblem">⌁</div><h3>Neural Network Tower</h3><p>Explore overfitting, validation, generalization, and model evaluation.</p><div class="district-card-foot"><span>5 FIELD TESTS</span><button class="button button-outline district-open" data-district="tower" disabled>Complete all lessons first</button></div></article>
+        <article class="district-card locked" id="district-central"><span class="district-id">DISTRICT 05 · LOCKED</span><div class="district-emblem final-emblem">✦</div><h3>Academy Central</h3><p>Bring every skill together in a final responsible-AI review.</p><div class="district-card-foot"><span>5 FIELD TESTS</span><button class="button button-outline district-open" data-district="central" disabled>Clear the earlier route</button></div></article>
       </div>
       <div id="city-challenge" class="workspace hidden"></div>
     </section>
-
-
     <section class="page" id="challenges">
       <div class="page-heading"><div class="eyebrow">THE ACADEMY ARENA / 04</div><h1>Put your knowledge <span class="gradient-text">to the test.</span></h1><p>Check what you know, build confidence, and take on the five-gate City Run.</p></div>
       <div class="challenge-layout">
