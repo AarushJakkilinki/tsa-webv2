@@ -437,19 +437,21 @@ function openDistrict(id){
  const campaign=cityCampaigns[id];if(!campaign)return;
  const area=document.querySelector("#city-challenge");area.classList.remove("hidden");
  let step=0,correctCount=0,locked=false;
+ // Shuffle answer positions once per run so the correct choice is not always A.
+ const answerOrders=campaign.tests.map(test=>test[1].map((answer,index)=>({answer,index})).sort(()=>Math.random()-.5));
  const render=()=>{
-  locked=false;const test=campaign.tests[step];
-  area.innerHTML='<div class="district-run-head"><div><span class="mini-label">FIELD TEST '+String(step+1).padStart(2,"0")+' / 05</span><h2>'+campaign.title+'</h2></div><div class="district-run-score"><b>'+correctCount+'</b><small>OF 5 CLEARED</small></div></div><div class="district-progress">'+campaign.tests.map((_,i)=>'<i class="'+(i<step?"passed":i===step?"current":"")+'"></i>').join("")+'</div><div class="district-question"><span class="mini-label">TEST '+String(step+1).padStart(2,"0")+'</span><h3>'+test[0]+'</h3><div class="answer-list">'+test[1].map((answer,i)=>'<button class="answer-option" data-field-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+answer+'</button>').join("")+'</div><div id="field-feedback"></div><button class="button button-primary hidden" id="field-next">Next field test →</button></div>';
+  locked=false;const test=campaign.tests[step],options=answerOrders[step];
+  area.innerHTML='<div class="district-run-head"><div><span class="mini-label">FIELD TEST '+String(step+1).padStart(2,"0")+' / 05</span><h2>'+campaign.title+'</h2></div><div class="district-run-score"><b>'+correctCount+'</b><small>OF 5 CORRECT</small></div></div><div class="district-progress">'+campaign.tests.map((_,i)=>'<i class="'+(i<step?"passed":i===step?"current":"")+'"></i>').join("")+'</div><div class="district-question"><span class="mini-label">TEST '+String(step+1).padStart(2,"0")+'</span><h3>'+test[0]+'</h3><div class="answer-list">'+options.map((option,i)=>'<button class="answer-option" data-field-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+option.answer+'</button>').join("")+'</div><div id="field-feedback" aria-live="polite"></div><button class="button button-primary hidden" id="field-next">Next field test →</button></div>';
   area.querySelectorAll("[data-field-answer]").forEach(button=>button.onclick=()=>{
-   if(locked)return;locked=true;const isCorrect=Number(button.dataset.fieldAnswer)===test[2];
-   area.querySelectorAll("[data-field-answer]").forEach(b=>{b.disabled=true;if(Number(b.dataset.fieldAnswer)===test[2])b.classList.add("correct");else if(b===button)b.classList.add("incorrect")});
+   if(locked)return;locked=true;const isCorrect=options[Number(button.dataset.fieldAnswer)].index===test[2];
+   area.querySelectorAll("[data-field-answer]").forEach(b=>{b.disabled=true;if(options[Number(b.dataset.fieldAnswer)].index===test[2])b.classList.add("correct");else if(b===button)b.classList.add("incorrect")});
    if(isCorrect)correctCount++;
    area.querySelector("#field-feedback").innerHTML='<p class="feedback">'+(isCorrect?"Field test cleared. ":"Review the evidence. ")+test[3]+'</p>';
    const next=area.querySelector("#field-next");next.classList.remove("hidden");next.textContent=step===4?"Complete district →":"Continue to next test →";
   });
   area.querySelector("#field-next").onclick=()=>{
    if(step<4){step++;render();return;}
-   area.innerHTML='<span class="mini-label">DISTRICT REPORT / COMPLETE</span><h2>'+campaign.title+'</h2><div class="district-finish-score"><b>'+correctCount+' / 5</b><span>FIELD TESTS CLEARED</span></div><p>You completed every field test. Review the explanations to strengthen your understanding.</p><button class="button button-primary" id="district-finish">Return to city map ↗</button><button class="button button-outline" id="district-replay">Replay district</button>';
+   area.innerHTML='<span class="mini-label">DISTRICT REPORT / COMPLETE</span><h2>'+campaign.title+'</h2><div class="district-finish-score"><b>'+correctCount+' / 5</b><span>CORRECT ANSWERS</span></div><p>You reached the end of the district. Review the explanations to strengthen your understanding.</p><button class="button button-primary" id="district-finish">Return to city map ↗</button><button class="button button-outline" id="district-replay">Replay district</button>';
    award("city-"+id,campaign.title+" completed",20);cityUnlocks();
    area.querySelector("#district-finish").onclick=()=>{area.classList.add("hidden");document.querySelector(".city-map-shell").scrollIntoView({behavior:"smooth"})};
    area.querySelector("#district-replay").onclick=()=>{step=0;correctCount=0;render()};
