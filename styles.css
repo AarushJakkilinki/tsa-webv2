@@ -339,3 +339,29 @@ footer{align-items:center}
 .arcade-message{min-height:25px;color:#a9bed2;text-align:center;font-size:.8rem;margin:10px 0}
 .arcade-shell>#arcade-start{display:block;margin:0 auto}
 @media(max-width:600px){.arcade-heading{display:block}.arcade-best{display:inline-block;margin-top:14px}.arcade-hud{grid-template-columns:repeat(2,minmax(0,1fr))}.arcade-hud>span{font-size:.58rem}.arcade-hud b{font-size:.76rem}.arcade-shell{padding:14px}.arcade-controls button{flex:1;max-width:110px}}
+
+/* Data District dataset triage activity */
+.data-workshop{padding:clamp(16px,2.5vw,26px);border:1px solid rgba(111,160,199,.18);border-radius:16px;background:rgba(7,17,31,.55)}
+.data-workshop .district-run-head p{max-width:720px;color:var(--muted,#9aabc1);line-height:1.65;font-size:.84rem}
+.data-audit-progress{height:6px;background:#23364b;border-radius:8px;overflow:hidden;margin:18px 0}
+.data-audit-progress span{display:block;height:100%;background:linear-gradient(90deg,#4da9ff,#70e4bd);transition:width .25s ease}
+.data-record-list{display:grid;gap:10px}
+.data-record{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(230px,.82fr);align-items:center;gap:14px;padding:14px;border:1px solid rgba(128,164,198,.15);border-radius:12px;background:rgba(255,255,255,.025)}
+.data-record.reviewed{border-color:rgba(111,218,185,.25);background:rgba(85,190,156,.045)}
+.data-record-id{display:grid;place-items:center;min-height:46px;border-radius:9px;background:rgba(83,149,193,.12);color:#91c9ef;font:600 .7rem var(--mono,'monospace')}
+.data-record-info{min-width:0}
+.data-record-info>b{display:block;color:#eaf2fb;font-size:.86rem}
+.data-record-info>span{display:block;margin:5px 0;color:#9bacc1;font-size:.7rem}
+.data-record-info>span strong{color:#80e6c4;font:600 .68rem var(--mono,'monospace')}
+.data-record-info>small{display:block;color:#8093aa;font-size:.68rem;line-height:1.45}
+.data-record-feedback{margin:7px 0 0;color:#c0d0e1;font-size:.7rem;line-height:1.45}
+.data-record-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.data-action{padding:8px 9px;border:1px solid rgba(128,164,198,.2);border-radius:8px;background:rgba(60,93,124,.14);color:#b9cce0;font-size:.67rem;cursor:pointer;transition:background .15s,border-color .15s}
+.data-action:hover:not(:disabled){border-color:rgba(111,218,185,.5);background:rgba(75,176,150,.12)}
+.data-action.chosen{border-color:#70dfbc;background:rgba(74,186,151,.16);color:#9df0d1}
+.data-action:disabled{opacity:.55;cursor:default}
+.data-audit-footer{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:16px;color:#8fa3ba;font: .67rem var(--mono,'monospace')}
+.data-audit-report{margin-top:16px;padding:18px;border:1px solid rgba(112,220,184,.22);border-radius:12px;background:rgba(67,173,140,.07)}
+.data-audit-report h3{margin:8px 0}.data-audit-report p{color:#a9bacd;font-size:.8rem;line-height:1.6}
+.data-audit-report .button{margin:6px 8px 0 0}
+@media(max-width:760px){.data-record{grid-template-columns:54px minmax(0,1fr);gap:10px}.data-record-actions{grid-column:1/-1}.data-record-id{min-height:42px}.data-audit-footer{align-items:flex-start;flex-direction:column}}
