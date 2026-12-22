@@ -438,7 +438,7 @@ function openDistrict(id){
  const area=document.querySelector("#city-challenge");area.classList.remove("hidden");
  let step=0,correctCount=0,locked=false;
  // Shuffle answer positions once per run so the correct choice is not always A.
- const answerOrders=campaign.tests.map(test=>test[1].map((answer,index)=>({answer,index})).sort(()=>Math.random()-.5));
+ const answerOrders=campaign.tests.map(test=>{const options=test[1].map((answer,index)=>({answer,index}));for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}return options;});
  const render=()=>{
   locked=false;const test=campaign.tests[step],options=answerOrders[step];
   area.innerHTML='<div class="district-run-head"><div><span class="mini-label">FIELD TEST '+String(step+1).padStart(2,"0")+' / 05</span><h2>'+campaign.title+'</h2></div><div class="district-run-score"><b>'+correctCount+'</b><small>OF 5 CORRECT</small></div></div><div class="district-progress">'+campaign.tests.map((_,i)=>'<i class="'+(i<step?"passed":i===step?"current":"")+'"></i>').join("")+'</div><div class="district-question"><span class="mini-label">TEST '+String(step+1).padStart(2,"0")+'</span><h3>'+test[0]+'</h3><div class="answer-list">'+options.map((option,i)=>'<button class="answer-option" data-field-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+option.answer+'</button>').join("")+'</div><div id="field-feedback" aria-live="polite"></div><button class="button button-primary hidden" id="field-next">Next field test →</button></div>';
