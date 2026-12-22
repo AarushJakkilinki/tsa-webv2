@@ -149,19 +149,120 @@ const missionDefinitions=[
 function missionDone(target){if(target==="city-first-three")return["city-data","city-prompt","city-ethics"].every(id=>progress.completed[id]);return!!progress.completed[target]}
 function renderMissions(){const area=document.querySelector("#mission-list");if(!area)return;area.innerHTML=missionDefinitions.map(m=>{const done=missionDone(m.target),claimed=!!progress.missions[m.id];return '<article class="mission-row '+(claimed?"claimed":"")+'"><div class="mission-mark">'+(claimed?"✓":"✦")+'</div><div><b>'+m.title+'</b><p>'+m.description+'</p><small>'+(claimed?"REWARD CLAIMED":done?"READY TO CLAIM":"IN PROGRESS")+'</small></div><button type="button" class="button '+(done&&!claimed?"button-primary":"button-outline")+'" data-mission="'+m.id+'" '+(!done||claimed?"disabled":"")+'>'+(claimed?"Claimed · "+m.reward+" XP":done?"Claim "+m.reward+" XP":"Locked")+'</button></article>'}).join("");document.querySelectorAll("[data-mission]").forEach(button=>button.onclick=()=>{const m=missionDefinitions.find(x=>x.id===button.dataset.mission);if(!m||!missionDone(m.target)||progress.missions[m.id])return;progress.missions[m.id]=true;award("mission-"+m.id,"Mission: "+m.title,m.reward);renderMissions()})}
 let cityRunTimer=null;
+let cityRunKeyHandler=null;
 function runCityGame(){
- const area=document.querySelector("#city-run-workspace");area.classList.remove("hidden");clearInterval(cityRunTimer);
+ const area=document.querySelector("#city-run-workspace");
+ area.classList.remove("hidden");
+ if(cityRunKeyHandler)document.removeEventListener("keydown",cityRunKeyHandler);
+ clearInterval(cityRunTimer);
+
  const gates=[assessmentQuestions[0],assessmentQuestions[3],assessmentQuestions[6],assessmentQuestions[1],assessmentQuestions[8]];
- let gate=0,lives=3,score=0,streak=0,timeLeft=60,locked=false;
- const answerOrders=gates.map(q=>{const options=q[1].map((answer,originalIndex)=>({answer,originalIndex}));for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}return options;});
- const finish=()=>{clearInterval(cityRunTimer);const won=gate>=5&&lives>0,best=Math.max(progress.bestCityRun||0,score);progress.bestCityRun=best;saveProgress();area.innerHTML='<span class="mini-label">CITY RUN / FINISH LINE</span><h2>'+(won?'You made it through the city.':'The route is closed — try again.')+'</h2><div class="city-score-grid"><div><b>'+score+'</b><small>FINAL SCORE</small></div><div><b>'+lives+'</b><small>ENERGY CORES</small></div><div><b>'+best+'</b><small>PERSONAL BEST</small></div></div><p>'+(won?'Five gates cleared. Your speed and accuracy earned your score.':'Beat the clock and protect your remaining energy cores next time.')+'</p><button type="button" class="button button-primary" id="run-again">Run the route again</button>';if(won)award("city-run","City Run completed",50);document.querySelector("#run-again").onclick=runCityGame;document.querySelector("#run-best").textContent=best};
- const render=()=>{if(gate>=5||lives<=0||timeLeft<=0){finish();return}locked=false;const q=gates[gate],options=answerOrders[gate];area.innerHTML='<div class="run-hud"><div><span class="mini-label">CITY RUN / LIVE ROUTE</span><h2>Gate '+(gate+1)+' <span>of 5</span></h2></div><div class="run-hud-stats"><div><b>'+timeLeft+'s</b><small>TIME</small></div><div><b>'+lives+' ♥</b><small>CORES</small></div><div><b>'+score+'</b><small>POINTS</small></div></div></div><div class="run-track"><span style="width:'+gate*20+'%"></span></div><div class="run-streak">⚡ '+streak+' GATE STREAK <span>+10 BASE · SPEED BONUS AVAILABLE</span></div><div class="run-gate-card"><span class="mini-label">CLEAR THE GATE</span><h3>'+q[0]+'</h3><div class="answer-list">'+options.map((option,i)=>'<button type="button" class="answer-option" data-run-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+option.answer+'</button>').join('')+'</div><div id="run-feedback"></div></div>';
- document.querySelectorAll("[data-run-answer]").forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const right=options[Number(b.dataset.runAnswer)].originalIndex===q[2],bonus=Math.ceil(timeLeft/15)*2;if(right){streak++;score+=10+bonus;b.classList.add("correct")}else{streak=0;lives--;b.classList.add("incorrect")}document.querySelector("#run-feedback").innerHTML='<p class="feedback">'+(right?'Gate cleared · +'+(10+bonus)+' points.':'Gate blocked · one energy core lost. ')+q[3]+'</p><button type="button" class="button button-primary" id="run-next">Continue route →</button>';document.querySelector("#run-next").onclick=()=>{gate++;render()}});
+ const answerOrders=gates.map(question=>{
+  const options=question[1].map((answer,originalIndex)=>({answer,originalIndex}));
+  for(let i=options.length-1;i>0;i--){
+   const j=Math.floor(Math.random()*(i+1));
+   [options[i],options[j]]=[options[j],options[i]];
+  }
+  return options;
+ });
+
+ let gate=0,lives=3,score=0,streak=0,timeLeft=60,locked=false,runStarted=false,selectedAnswer=0;
+
+ const highlightSelectedAnswer=()=>{
+  const buttons=[...area.querySelectorAll("[data-run-answer]")];
+  buttons.forEach((button,index)=>{
+   const selected=index===selectedAnswer;
+   button.classList.toggle("selected",selected);
+   button.setAttribute("aria-pressed",String(selected));
+  });
  };
- area.innerHTML='<span class="mini-label">CITY RUN / ROUTE BRIEFING</span><h2>Five gates. Sixty seconds. One route.</h2><p>Each gate is a different AI decision. Choose before the clock runs out. Correct answers earn points and speed bonuses; a wrong answer costs one energy core.</p><div class="city-score-grid"><div><b>60s</b><small>TIME LIMIT</small></div><div><b>3</b><small>ENERGY CORES</small></div><div><b>5</b><small>GATES</small></div></div><button type="button" class="button button-primary" id="begin-run">Start the run</button>';
- document.querySelector("#begin-run").onclick=()=>{render();cityRunTimer=setInterval(()=>{timeLeft--;const timer=area.querySelector(".run-hud-stats div:first-child b");if(timer)timer.textContent=timeLeft+"s";if(timeLeft<=0)finish()},1000)};
+
+ const finish=()=>{
+  clearInterval(cityRunTimer);
+  runStarted=false;
+  if(cityRunKeyHandler){
+   document.removeEventListener("keydown",cityRunKeyHandler);
+   cityRunKeyHandler=null;
+  }
+  const won=gate>=5&&lives>0;
+  const best=Math.max(progress.bestCityRun||0,score);
+  progress.bestCityRun=best;
+  saveProgress();
+  area.innerHTML='<span class="mini-label">CITY RUN / FINISH LINE</span><h2>'+(won?'You made it through the city.':'The route is closed — try again.')+'</h2><div class="city-score-grid"><div><b>'+score+'</b><small>FINAL SCORE</small></div><div><b>'+lives+'</b><small>ENERGY CORES</small></div><div><b>'+best+'</b><small>PERSONAL BEST</small></div></div><p>'+(won?'Five gates cleared. Your speed and accuracy earned your score.':'Beat the clock and protect your remaining energy cores next time.')+'</p><button type="button" class="button button-primary" id="run-again">Run the route again</button>';
+  if(won)award("city-run","City Run completed",50);
+  area.querySelector("#run-again").onclick=runCityGame;
+  document.querySelector("#run-best").textContent=best;
+ };
+
+ const render=()=>{
+  if(gate>=5||lives<=0||timeLeft<=0){finish();return;}
+  locked=false;
+  selectedAnswer=0;
+  const question=gates[gate],options=answerOrders[gate];
+  area.innerHTML='<div class="run-hud"><div><span class="mini-label">CITY RUN / LIVE ROUTE</span><h2>Gate '+(gate+1)+' <span>of 5</span></h2></div><div class="run-hud-stats"><div><b>'+timeLeft+'s</b><small>TIME</small></div><div><b>'+lives+' ♥</b><small>CORES</small></div><div><b>'+score+'</b><small>POINTS</small></div></div></div><div class="run-track"><span style="width:'+gate*20+'%"></span></div><div class="run-streak">⚡ '+streak+' GATE STREAK <span>+10 BASE · SPEED BONUS AVAILABLE</span></div><div class="run-controls-note"><span>← / →</span> SELECT <span>ENTER / SPACE</span> CONFIRM <small>Touch screen: tap an answer</small></div><div class="run-gate-card"><span class="mini-label">CLEAR THE GATE</span><h3>'+question[0]+'</h3><div class="answer-list" role="group" aria-label="Choose an answer">'+options.map((option,index)=>'<button type="button" class="answer-option" data-run-answer="'+index+'" aria-pressed="false">'+String.fromCharCode(65+index)+'. '+option.answer+'</button>').join("")+'</div><div id="run-feedback" aria-live="polite"></div></div>';
+
+  const buttons=[...area.querySelectorAll("[data-run-answer]")];
+  buttons.forEach(button=>{
+   button.addEventListener("focus",()=>{
+    selectedAnswer=buttons.indexOf(button);
+    highlightSelectedAnswer();
+   });
+   button.addEventListener("click",()=>{
+    if(locked)return;
+    locked=true;
+    const correct=options[Number(button.dataset.runAnswer)].originalIndex===question[2];
+    const bonus=Math.ceil(timeLeft/15)*2;
+    buttons.forEach(answer=>{answer.disabled=true;});
+    if(correct){
+     streak++;
+     score+=10+bonus;
+     button.classList.add("correct");
+    }else{
+     streak=0;
+     lives--;
+     button.classList.add("incorrect");
+     const correctButton=buttons.find(answer=>options[Number(answer.dataset.runAnswer)].originalIndex===question[2]);
+     if(correctButton)correctButton.classList.add("correct");
+    }
+    area.querySelector("#run-feedback").innerHTML='<p class="feedback">'+(correct?'Gate cleared · +'+(10+bonus)+' points.':'Gate blocked · one energy core lost. ')+question[3]+'</p><button type="button" class="button button-primary" id="run-next">Continue route →</button>';
+    area.querySelector("#run-next").onclick=()=>{gate++;render();};
+   });
+  });
+  highlightSelectedAnswer();
+  if(runStarted&&buttons[0])buttons[0].focus();
+ };
+
+ cityRunKeyHandler=event=>{
+  if(!runStarted||locked)return;
+  const buttons=[...area.querySelectorAll("[data-run-answer]")];
+  if(!buttons.length)return;
+  if(event.key==="ArrowLeft"||event.key==="ArrowRight"){
+   event.preventDefault();
+   const direction=event.key==="ArrowRight"?1:-1;
+   selectedAnswer=(selectedAnswer+direction+buttons.length)%buttons.length;
+   highlightSelectedAnswer();
+   buttons[selectedAnswer].focus();
+  }else if(event.key==="Enter"||event.key===" "||event.code==="Space"){
+   event.preventDefault();
+   buttons[selectedAnswer]?.click();
+  }
+ };
+ document.addEventListener("keydown",cityRunKeyHandler);
+
+ area.innerHTML='<span class="mini-label">CITY RUN / ROUTE BRIEFING</span><h2>Five gates. Sixty seconds. One route.</h2><p>Each gate is a different AI decision. Choose before the clock runs out. Correct answers earn points and speed bonuses; a wrong answer costs one energy core.</p><div class="city-score-grid"><div><b>60s</b><small>TIME LIMIT</small></div><div><b>3</b><small>ENERGY CORES</small></div><div><b>5</b><small>GATES</small></div></div><p class="run-controls-note"><span>← / →</span> SELECT <span>ENTER / SPACE</span> CONFIRM <small>On a phone, tap an answer</small></p><button type="button" class="button button-primary" id="begin-run">Start the run</button>';
+ area.querySelector("#begin-run").onclick=()=>{
+  runStarted=true;
+  render();
+  cityRunTimer=setInterval(()=>{
+   timeLeft--;
+   const timer=area.querySelector(".run-hud-stats div:first-child b");
+   if(timer)timer.textContent=timeLeft+"s";
+   if(timeLeft<=0)finish();
+  },1000);
+ };
  area.scrollIntoView({behavior:"smooth"});
 }
+
 document.querySelector("#start-assessment").onclick=startAssessment;document.querySelector("#start-city-run").onclick=runCityGame;
 document.querySelectorAll(".district-open[data-district]").forEach(button=>button.addEventListener("click",()=>openDistrict(button.dataset.district)));
 cityUnlocks();renderMissions();document.querySelector("#run-best").textContent=progress.bestCityRun||0;
