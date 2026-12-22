@@ -410,3 +410,29 @@ footer{align-items:center}
  .neuron-visual svg .neuron-output.active{animation:neuronPulse 1.8s ease-in-out infinite}
  @keyframes neuronPulse{0%,100%{filter:drop-shadow(0 0 5px rgba(56,201,165,.18))}50%{filter:drop-shadow(0 0 15px rgba(56,201,165,.48))}}
 }
+
+
+/* Immersive motion pass: atmospheric depth without hiding the learning controls. */
+.ambient-one{animation:ambientDriftA 22s ease-in-out infinite alternate}
+.ambient-two{animation:ambientDriftB 26s ease-in-out infinite alternate}
+@keyframes ambientDriftA{from{transform:translate3d(0,0,0) scale(.92)}to{transform:translate3d(110px,90px,0) scale(1.12)}}
+@keyframes ambientDriftB{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-95px,-75px,0) scale(1.14)}}
+.signal-orbit.orbit-one{animation:signalOrbitA 24s linear infinite}
+.signal-orbit.orbit-two{animation:signalOrbitB 18s linear infinite}
+.signal-core{animation:coreFloat 4.8s ease-in-out infinite}
+@keyframes signalOrbitA{to{transform:rotate(360deg)}}
+@keyframes signalOrbitB{to{transform:rotateX(62deg) rotate(385deg)}}
+@keyframes coreFloat{0%,100%{translate:0 0}50%{translate:0 -5px}}
+.nav-link{transition:color .18s ease}
+.nav-link:after{transform:scaleX(0);transform-origin:left;transition:transform .2s ease}
+.nav-link.active:after{transform:scaleX(1)}
+.tool-card,.challenge-feature,.district-card,.panel{transition:border-color .2s ease,box-shadow .2s ease,transform .2s ease}
+.tool-card:hover,.challenge-feature:hover{border-color:#426b8b;box-shadow:0 16px 42px rgba(0,0,0,.18)}
+.tool-card:hover .tool-icon{filter:drop-shadow(0 0 10px currentColor)}
+.button:active{transform:translateY(0) scale(.98)}
+.signal-choice{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.signal-choice:hover{transform:translateY(-2px);border-color:#5cc8df}
+@media(prefers-reduced-motion:reduce){
+ .ambient-one,.ambient-two,.signal-orbit.orbit-one,.signal-orbit.orbit-two,.signal-core{animation:none!important}
+ .nav-link:after{transition:none}
+}
