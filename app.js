@@ -393,3 +393,67 @@ function openNeural(){
  const update=()=>{let sum=0;ids.forEach(id=>{const input=Number(document.querySelector("#signal-"+id).value)/100,weight=Number(document.querySelector("#weight-"+id).value)/10;sum+=input*weight;document.querySelector("#signal-"+id+"-value").textContent=Math.round(input*100)+"%";document.querySelector("#weight-"+id+"-value").textContent=weight.toFixed(1);const edge=document.querySelector("#edge-"+id);edge.style.strokeWidth=String(1+Math.abs(weight)*1.1);edge.style.opacity=String(.25+Math.abs(weight)/14);edge.style.stroke=weight<0?"#ff8a91":"#43d9e8"});const threshold=Number(document.querySelector("#neuron-threshold").value)/100,active=sum>=threshold;document.querySelector("#neuron-threshold-value").textContent=threshold.toFixed(2);document.querySelector("#neuron-sum").textContent=sum.toFixed(2);document.querySelector("#neuron-activation").textContent=active?"ON":"OFF";document.querySelector("#neuron-output-letter").textContent=active?"1":"0";document.querySelector(".neuron-output").classList.toggle("active",active);document.querySelector("#neuron-explanation").textContent="Weighted sum "+sum.toFixed(2)+" is "+(active?"at or above":"below")+" the "+threshold.toFixed(2)+" threshold, so the neuron is "+(active?"activated.":"not activated.");};
  area.querySelectorAll("input[type=range]").forEach(input=>input.addEventListener("input",update));area.querySelector("#neuron-reset").onclick=()=>{const defaults={"signal-study":80,"signal-practice":60,"signal-sleep":40,"weight-study":8,"weight-practice":10,"weight-sleep":5,"neuron-threshold":100};Object.entries(defaults).forEach(([id,value])=>area.querySelector("#"+id).value=value);update()};update();area.scrollIntoView({behavior:"smooth"});
 }
+
+
+/* AI City district campaigns: five connected field tests per district. */
+const cityCampaigns = {
+ data:{title:"Data District · Pattern Patrol",tests:[
+ ["A weather model was trained only on summer temperatures. What is its biggest weakness?",["It may struggle with winter conditions","It will always predict the same value","It no longer needs testing"],0,"The model has not learned from winter examples. Training data should cover the conditions the model will face."],
+ ["A dataset contains 900 examples of cats and 10 examples of dogs. What should you investigate?",["Whether the classes are imbalanced","Whether the file name is short","Whether the computer is fast"],0,"A model may learn the majority class better. Check class balance and collect representative examples."],
+ ["A training image is labeled 'dog' but clearly shows a cat. What is this?",["A mislabeled example","A validation score","A feature weight"],0,"Incorrect labels teach the model the wrong relationship. Data quality matters as much as quantity."],
+ ["Why keep some examples separate from training?",["To test performance on unseen data","To make the training score look higher","To avoid checking errors"],0,"A held-out test set gives a more honest estimate of how the model handles new examples."],
+ ["A model works well in daylight but poorly at night. What is a useful next step?",["Add and evaluate representative night examples","Remove every night-time prediction","Assume the model is accurate everywhere"],0,"The data and evaluation should include the lighting conditions where the model will actually be used."]
+ ]},
+ prompt:{title:"Prompt Plaza · Signal Workshop",tests:[
+ ["Which prompt gives the clearest task?",["Explain photosynthesis in three steps for a middle-school student","Tell me about plants","Make it good"],0,"A clear task and audience help the model produce a more relevant response."],
+ ["You need current information. What should you add to your workflow?",["Ask for sources and verify them independently","Assume the first answer is current","Ask the model to sound confident"],0,"Prompts can request sources, but you still need to check whether those sources are real and up to date."],
+ ["What does useful context do?",["Explains the situation and constraints","Guarantees the answer is true","Makes every answer shorter"],0,"Context helps the model understand the purpose, audience, and boundaries of the task."],
+ ["You want a comparison table. What should you specify?",["The items, criteria, and table format","Only the word 'compare'","A request for the longest possible answer"],0,"Naming the comparison criteria and desired format makes the output easier to evaluate."],
+ ["The response ignores an important requirement. What should you do?",["Clarify the missing requirement and ask for a revision","Use it anyway","Assume the model knows what you meant"],0,"Iterative prompting lets you point out what is missing and refine the result."]
+ ]},
+ ethics:{title:"Ethics Avenue · Trust Investigation",tests:[
+ ["An AI study app asks for a student's home address without explaining why. What is the concern?",["Unnecessary collection of personal data","The app needs a brighter design","The model needs more colors"],0,"Collect only data needed for a clear purpose, explain the use, and protect it."],
+ ["A hiring model ranks one group lower than others. What should happen?",["Audit outcomes and investigate the cause","Hide the results","Assume the model is neutral"],0,"Measure performance across groups and investigate whether data or design choices create unfair outcomes."],
+ ["An AI tool gives a confident but incorrect answer. What is the best response?",["Verify important claims before relying on it","Treat confidence as proof","Share it without checking"],0,"Fluent or confident wording does not guarantee accuracy. Verify important information."],
+ ["A school uses AI to help grade assignments. Which safeguard matters?",["Keep human review and a way to challenge errors","Let the tool make every final decision","Never tell students AI is involved"],0,"High-impact decisions need accountability, transparency, and meaningful human oversight."],
+ ["A tool performs poorly for some users. What should the team do?",["Investigate the performance gap and improve testing","Ignore it because the average score is high","Remove the affected users from evaluation"],0,"Overall averages can hide unequal outcomes. Evaluate across relevant groups and conditions."]
+ ]},
+ tower:{title:"Neural Network Tower · Generalization Test",tests:[
+ ["A model scores 98% on training data but 61% on new test data. What might this indicate?",["Overfitting","Perfect generalization","A guaranteed fair model"],0,"A large gap can mean the model memorized training patterns that do not transfer to new examples."],
+ ["What is the purpose of validation data?",["Help tune a model without using the final test set","Replace all training data","Guarantee a perfect score"],0,"Validation data helps compare settings during development. The test set should remain separate for final evaluation."],
+ ["A model is too simple to capture the pattern. What is this often called?",["Underfitting","Overfitting","Data leakage"],0,"Underfitting happens when a model cannot learn the important structure in the data."],
+ ["Why can a very complex model perform poorly on new examples?",["It may learn noise or details unique to training data","It always uses too little memory","It cannot process numbers"],0,"Complexity can make a model fit noise. Evaluate on unseen examples and consider simpler models or regularization."],
+ ["The test set was accidentally used while tuning the model many times. What is the risk?",["The test set is no longer an independent final check","The model becomes automatically unbiased","The training data disappears"],0,"Repeatedly tuning against the test set leaks information into development decisions and makes the final score less trustworthy."]
+ ]},
+ central:{title:"Academy Central · Responsible Launch Review",tests:[
+ ["A school wants to launch an AI study assistant. What should happen first?",["Test it with representative examples and clear safeguards","Launch after one impressive demo","Collect every student detail just in case"],0,"A responsible launch starts with evaluation, privacy protections, transparency, and a plan for human support."],
+ ["The assistant sometimes invents references. What should the school do?",["Tell students to verify sources and test citation reliability","Encourage students to trust every citation","Hide the limitation"],0,"Known limitations should be explained, and important references should be independently checked."],
+ ["Students ask how their chat data is stored. What should the provider offer?",["A clear explanation of data use, retention, and controls","A vague promise that everything is fine","No information"],0,"People should understand what data is collected, why, how long it is kept, and what choices they have."],
+ ["A student says the AI recommendation is unfair. What is the best process?",["Provide a human review and a way to challenge the result","Tell the student the algorithm cannot be wrong","Delete the complaint"],0,"Accountability includes a meaningful route to review and correct potentially harmful outcomes."],
+ ["After launch, what should the team continue doing?",["Monitor performance, gather feedback, and re-evaluate risks","Assume the first test lasts forever","Stop checking once the tool is popular"],0,"AI systems and real-world conditions change. Ongoing monitoring helps identify new failures and risks."]
+ ]}
+};
+function openDistrict(id){
+ const campaign=cityCampaigns[id];if(!campaign)return;
+ const area=document.querySelector("#city-challenge");area.classList.remove("hidden");
+ let step=0,correctCount=0,locked=false;
+ const render=()=>{
+  locked=false;const test=campaign.tests[step];
+  area.innerHTML='<div class="district-run-head"><div><span class="mini-label">FIELD TEST '+String(step+1).padStart(2,"0")+' / 05</span><h2>'+campaign.title+'</h2></div><div class="district-run-score"><b>'+correctCount+'</b><small>OF 5 CLEARED</small></div></div><div class="district-progress">'+campaign.tests.map((_,i)=>'<i class="'+(i<step?"passed":i===step?"current":"")+'"></i>').join("")+'</div><div class="district-question"><span class="mini-label">TEST '+String(step+1).padStart(2,"0")+'</span><h3>'+test[0]+'</h3><div class="answer-list">'+test[1].map((answer,i)=>'<button class="answer-option" data-field-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+answer+'</button>').join("")+'</div><div id="field-feedback"></div><button class="button button-primary hidden" id="field-next">Next field test →</button></div>';
+  area.querySelectorAll("[data-field-answer]").forEach(button=>button.onclick=()=>{
+   if(locked)return;locked=true;const isCorrect=Number(button.dataset.fieldAnswer)===test[2];
+   area.querySelectorAll("[data-field-answer]").forEach(b=>{b.disabled=true;if(Number(b.dataset.fieldAnswer)===test[2])b.classList.add("correct");else if(b===button)b.classList.add("incorrect")});
+   if(isCorrect)correctCount++;
+   area.querySelector("#field-feedback").innerHTML='<p class="feedback">'+(isCorrect?"Field test cleared. ":"Review the evidence. ")+test[3]+'</p>';
+   const next=area.querySelector("#field-next");next.classList.remove("hidden");next.textContent=step===4?"Complete district →":"Continue to next test →";
+  });
+  area.querySelector("#field-next").onclick=()=>{
+   if(step<4){step++;render();return;}
+   area.innerHTML='<span class="mini-label">DISTRICT REPORT / COMPLETE</span><h2>'+campaign.title+'</h2><div class="district-finish-score"><b>'+correctCount+' / 5</b><span>FIELD TESTS CLEARED</span></div><p>You completed every field test. Review the explanations to strengthen your understanding.</p><button class="button button-primary" id="district-finish">Return to city map ↗</button><button class="button button-outline" id="district-replay">Replay district</button>';
+   award("city-"+id,campaign.title+" completed",20);cityUnlocks();
+   area.querySelector("#district-finish").onclick=()=>{area.classList.add("hidden");document.querySelector(".city-map-shell").scrollIntoView({behavior:"smooth"})};
+   area.querySelector("#district-replay").onclick=()=>{step=0;correctCount=0;render()};
+  };
+ };
+ render();area.scrollIntoView({behavior:"smooth"});
+}
