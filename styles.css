@@ -142,3 +142,15 @@ body{background:radial-gradient(ellipse at 12% 4%,#10233a 0,transparent 34%),rad
 
 /* AI City five-test district campaign */
 .district-run-head{display:flex;align-items:center;justify-content:space-between;gap:16px}.district-run-head h2{margin:8px 0}.district-run-score{text-align:center;padding:10px 16px;background:#0c1b2d;border:1px solid #2b425b;border-radius:6px}.district-run-score b{display:block;color:#43d9e8;font:500 23px var(--display)}.district-run-score small{color:#93a8bd;font-size:9px;letter-spacing:1px}.district-progress{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;margin:20px 0}.district-progress i{height:5px;border-radius:5px;background:#26384d}.district-progress i.current{background:#9b7bff}.district-progress i.passed{background:#38c9a5}.district-question{padding:20px;background:#0d1a2b;border:1px solid #2a4058;border-radius:8px}.district-question h3{max-width:760px;margin:10px 0 20px;font:500 19px var(--display);line-height:1.5}.district-finish-score{display:flex;align-items:baseline;gap:12px;margin:20px 0}.district-finish-score b{font:500 34px var(--display);color:#43d9e8}.district-finish-score span{font-size:10px;letter-spacing:1px;color:#91a8bd}@media(max-width:600px){.district-run-head{align-items:flex-start}.district-question{padding:14px}.district-question h3{font-size:16px}}
+
+
+/* Data Detective audit presentation */
+#lab-workspace .district-run-head>div:first-child{flex:1}
+#lab-workspace .district-run-head h2{margin:8px 0}
+#lab-workspace .district-run-head p{max-width:620px;color:#a9b9ca;font-size:12px;line-height:1.7}
+#lab-workspace .district-question>p{color:#aebed0;font-size:13px;line-height:1.7;margin:14px 0}
+#lab-workspace .district-question h3{margin-top:18px}
+#lab-workspace #data-feedback{min-height:12px}
+#lab-workspace #data-feedback .feedback{margin-top:16px}
+#lab-workspace #data-next{margin-top:12px}
+@media(max-width:600px){#lab-workspace .district-run-head{align-items:flex-start;flex-direction:column}#lab-workspace .district-run-score{align-self:flex-start}}
