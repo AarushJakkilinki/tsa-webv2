@@ -524,7 +524,35 @@ function openDataWorkshop(){
  render();area.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
+function openLaunchReview(){
+ const area=document.querySelector("#city-challenge");if(!area)return;
+ area.classList.remove("hidden");
+ const safeguards=[
+  ["Representative testing","The tool has been tested with examples that reflect the people and situations it will serve.","Test performance across relevant groups and real-use conditions."],
+  ["Privacy protection","Only necessary data is collected, and students can understand how it is used.","Explain data collection, retention, and access in plain language."],
+  ["Human oversight","A responsible person can review important recommendations and intervene.","Do not let the system make high-impact decisions without meaningful review."],
+  ["Correction and appeal","Users have a clear way to report mistakes or challenge an outcome.","A reliable process needs a path to fix errors and respond to concerns."],
+  ["Accuracy and limitations","Important claims and references are checked, and known limitations are disclosed.","A polished answer is not proof. Verify sources and communicate uncertainty."]
+ ];
+ let checked=new Set();
+ const render=()=>{
+  const score=checked.size*20,ready=checked.size===safeguards.length;
+  area.innerHTML='<div class="launch-review"><div class="district-run-head"><div><span class="mini-label">ACADEMY CENTRAL / RESPONSIBLE LAUNCH REVIEW</span><h2>Would you approve this AI tool?</h2><p>A school wants to launch an AI study assistant. You are the review team. Check each safeguard only when the team has evidence that it is in place.</p></div><div class="launch-score"><b>'+score+'</b><small>OF 100</small></div></div><div class="launch-meter"><span style="width:'+score+'%"></span></div><div class="launch-status '+(ready?"ready":score>=60?"review":"")+'">'+(ready?"READY FOR A CONTROLLED PILOT":score>=60?"MORE EVIDENCE NEEDED":"NOT READY TO LAUNCH")+'</div><div class="launch-checks">'+safeguards.map((item,i)=>'<label class="launch-check '+(checked.has(i)?"checked":"")+'"><input type="checkbox" data-launch-check="'+i+'" '+(checked.has(i)?"checked":"")+'><span class="launch-check-copy"><b>'+item[0]+'</b><small>'+item[1]+'</small><em>'+item[2]+'</em></span><span class="launch-check-mark">'+(checked.has(i)?"✓":"＋")+'</span></label>').join("")+'</div><p class="launch-guidance" id="launch-guidance">'+(ready?"All five safeguards are checked. A controlled pilot can begin with monitoring and a plan to pause if problems appear.": "Review the safeguards and look for evidence—not promises. "+(5-checked.size)+" item(s) still need to be verified.")+'</p><div class="launch-actions"><button type="button" class="button button-primary" id="launch-approve" '+(!ready?"disabled":"")+'>Approve controlled pilot ↗</button><button type="button" class="button button-outline" id="launch-reset">Reset review</button></div><div id="launch-report" aria-live="polite"></div></div>';
+  area.querySelectorAll("[data-launch-check]").forEach(input=>input.onchange=()=>{const i=Number(input.dataset.launchCheck);if(input.checked)checked.add(i);else checked.delete(i);render()});
+  area.querySelector("#launch-reset").onclick=()=>{checked.clear();render()};
+  area.querySelector("#launch-approve").onclick=()=>{
+   if(checked.size!==5)return;
+   if(!progress.completed["city-central"])award("city-central","Academy Central completed",30);
+   cityUnlocks();
+   area.querySelector("#launch-report").innerHTML='<div class="launch-report"><span class="mini-label">REVIEW COMPLETE</span><h3>Controlled pilot approved.</h3><p>Keep monitoring outcomes, collect feedback, and be ready to pause or revise the tool if new risks appear.</p><button type="button" class="button button-primary" id="launch-return">Return to AI City ↗</button></div>';
+   area.querySelector("#launch-return").onclick=()=>{area.classList.add("hidden");document.querySelector(".city-map-shell").scrollIntoView({behavior:"smooth"})};
+  };
+ };
+ render();area.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 function openDistrict(id){
+ if(id==="central"){openLaunchReview();return;}
  if(id==="data"){openDataWorkshop();return;}
  const campaign=cityCampaigns[id];if(!campaign)return;
  const area=document.querySelector("#city-challenge");area.classList.remove("hidden");
