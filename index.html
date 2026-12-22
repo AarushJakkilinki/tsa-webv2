@@ -8,6 +8,7 @@
   <title>AI Academy — Explore. Experiment. Understand.</title>
   <link rel="stylesheet" href="styles.css">
   <script src="app.js" defer></script>
+  <script src="city-workshop.js" defer></script>
 </head>
 <body>
   <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
@@ -99,6 +100,22 @@
         <article class="district-card locked" id="district-tower"><span class="district-id">DISTRICT 04 · LOCKED</span><div class="district-emblem neural-emblem">⌁</div><h3>Neural Network Tower</h3><p>Explore overfitting, validation, generalization, and model evaluation.</p><div class="district-card-foot"><span>5 FIELD TESTS</span><button type="button" class="button button-outline district-open" data-district="tower" disabled>Complete all lessons first</button></div></article>
         <article class="district-card locked" id="district-central"><span class="district-id">DISTRICT 05 · LOCKED</span><div class="district-emblem final-emblem">✦</div><h3>Academy Central</h3><p>Bring every skill together in a final responsible-AI review.</p><div class="district-card-foot"><span>5 FIELD TESTS</span><button type="button" class="button button-outline district-open" data-district="central" disabled>Clear the earlier route</button></div></article>
       </div>
+      <section class="city-workshop panel" id="city-workshop" aria-labelledby="workshop-title">
+        <div class="workshop-intro">
+          <div><span class="mini-label">HANDS-ON LAB / MODEL TRAINING BAY</span><h2 id="workshop-title">Build a model. <span class="gradient-text">See what changes.</span></h2><p>You're the machine-learning engineer. Tune the training data and decision threshold, train a simple screening model, then inspect its results. These are illustrative simulation metrics—not real-world model performance.</p></div>
+          <div class="workshop-chip"><span class="pulse"></span> LIVE SIMULATOR</div>
+        </div>
+        <div class="workshop-layout">
+          <div class="workshop-controls">
+            <div class="workshop-control-head"><span>01 / TRAINING SETUP</span><span>CHANGE THE INPUTS</span></div>
+            <label class="range-control" for="training-balance"><span><b>Dataset balance</b><output id="balance-value">50% balanced</output></span><small>How representative are the examples?</small><input id="training-balance" type="range" min="10" max="90" value="50" step="5"><span class="range-ends"><i>Mostly one group</i><i>More balanced</i></span></label>
+            <label class="range-control" for="training-samples"><span><b>Training examples</b><output id="samples-value">1,200 examples</output></span><small>How many examples does the model learn from?</small><input id="training-samples" type="range" min="100" max="5000" value="1200" step="100"><span class="range-ends"><i>100</i><i>5,000</i></span></label>
+            <label class="range-control" for="decision-threshold"><span><b>Decision threshold</b><output id="threshold-value">0.50</output></span><small>How confident must the model be before flagging a result?</small><input id="decision-threshold" type="range" min="0.2" max="0.9" value="0.5" step="0.05"><span class="range-ends"><i>More alerts</i><i>Fewer alerts</i></span></label>
+            <div class="workshop-actions"><button class="button button-primary" type="button" id="train-model">Train model ↗</button><button class="button button-outline" type="button" id="reset-model">Reset</button></div>
+          </div>
+          <div class="workshop-results" id="workshop-results" aria-live="polite"><div class="workshop-empty"><span class="empty-orbit">◎</span><b>No model trained yet.</b><p>Adjust the training setup, then run the model to see how your choices affect its results.</p></div></div>
+        </div>
+      </section>
       <div id="city-challenge" class="workspace hidden"></div>
     </section>
     <section class="page" id="challenges">
