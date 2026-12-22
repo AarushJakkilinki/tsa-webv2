@@ -363,3 +363,21 @@ cityUnlocks();
 document.querySelectorAll(".map-district[data-district]").forEach(button=>{
   button.addEventListener("click",()=>openDistrict(button.dataset.district));
 });
+
+/* Myth or Machine: a short evidence-based knowledge game. */
+(function startMythGame(){
+ const cases=[
+  ["AI systems always understand what they say.","myth","AI can produce fluent text without human-like understanding. A confident tone is not proof of comprehension."],
+  ["A model can perform poorly when its training data misses important situations.","fact","Models learn from the examples and signals they receive. Missing conditions can lead to unreliable predictions."],
+  ["A more detailed prompt guarantees a correct answer.","myth","Clear prompts can improve relevance, but they cannot guarantee truth. Important claims still need verification."],
+  ["Two AI systems can give different answers to the same question.","fact","Models, settings, training data, and random sampling can differ, so outputs are not always identical."],
+  ["If an AI tool is accurate overall, it must be equally accurate for everyone.","myth","Overall accuracy can hide uneven performance across groups or conditions. Evaluation should look for gaps."]
+ ];
+ let round=0,score=0,answered=false;
+ const statement=document.querySelector("#myth-statement"),feedback=document.querySelector("#myth-feedback"),next=document.querySelector("#myth-next"),progressLabel=document.querySelector("#myth-progress"),scoreLabel=document.querySelector("#myth-score"),track=document.querySelector("#myth-track-fill"),stamp=document.querySelector(".myth-stamp");
+ if(!statement||!next)return;
+ const render=()=>{answered=false;statement.textContent=cases[round][0];feedback.textContent="Make a call to reveal the evidence.";feedback.className="myth-feedback";next.disabled=true;next.textContent=round===4?"See results →":"Next case →";progressLabel.textContent="ROUND "+String(round+1).padStart(2,"0")+" / 05";scoreLabel.textContent=score+" CORRECT";track.style.width=(round/5*100)+"%";stamp.textContent="CASE FILE "+String(round+1).padStart(3,"0");document.querySelectorAll(".myth-answer").forEach(b=>{b.disabled=false;b.classList.remove("correct","incorrect")})};
+ document.querySelectorAll(".myth-answer").forEach(button=>button.addEventListener("click",()=>{if(answered)return;answered=true;const correct=button.dataset.myth===cases[round][1];if(correct)score++;document.querySelectorAll(".myth-answer").forEach(b=>{b.disabled=true;if(b.dataset.myth===cases[round][1])b.classList.add("correct");else if(b===button)b.classList.add("incorrect")});feedback.textContent=(correct?"Correct. ":"Not quite. ")+cases[round][2];feedback.classList.add(correct?"is-correct":"is-review");scoreLabel.textContent=score+" CORRECT";next.disabled=false;track.style.width=((round+1)/5*100)+"%"}));
+ next.addEventListener("click",()=>{if(!answered)return;if(round===4){const area=document.querySelector("#myth-card");area.innerHTML='<span class="myth-stamp">FIELD REPORT / COMPLETE</span><h3>'+score+' out of 5 cases solved.</h3><p class="myth-feedback is-correct">'+(score===5?"Perfect investigation. You separated every claim from the evidence.":score>=3?"Good work. Review the explanations and sharpen your AI fact-checking instincts.":"Keep investigating. The explanations are a good place to start.")+'</p><button class="button button-primary" id="myth-replay">Run the cases again</button>';award("myth-machine","Myth or Machine completed",20);document.querySelector("#myth-replay").onclick=()=>location.reload();return}round++;render()});
+ render();
+})();
