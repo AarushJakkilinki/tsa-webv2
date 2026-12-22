@@ -599,29 +599,3 @@ const dataDetectiveButton=document.querySelector('#open-data-detective');
 if(dataDetectiveButton)dataDetectiveButton.addEventListener('click',openDataDetective);
 
 
-/* Interactive TSA Student Copyright Checklist */
-(function initCopyrightChecklist(){
-  const form=document.querySelector("#copyright-form");
-  if(!form)return;
-  function updateConditionalSections(){
-    form.querySelectorAll("[data-show-if]").forEach(section=>{
-      const [field,value]=section.dataset.showIf.split(":");
-      const selected=form.querySelector('input[name="'+field+'"]:checked');
-      const visible=!!selected&&selected.value===value;
-      section.classList.toggle("is-visible",visible);
-      section.querySelectorAll("input").forEach(input=>{
-        input.disabled=!visible;
-        if(!visible)input.checked=false;
-      });
-    });
-  }
-  form.addEventListener("change",updateConditionalSections);
-  form.addEventListener("reset",()=>window.setTimeout(updateConditionalSections,0));
-  document.querySelector("#print-copyright")?.addEventListener("click",()=>{
-    const student=form.elements.student.value.trim();
-    const finalStudent=form.elements.finalStudent;
-    if(student&&!finalStudent.value)finalStudent.value=student;
-    window.print();
-  });
-  updateConditionalSections();
-})();
