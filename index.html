@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f1d">
+  <meta name="description" content="Explore, experiment, and understand artificial intelligence at AI Academy.">
+  <title>AI Academy — Explore. Experiment. Understand.</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div class="ambient ambient-one" aria-hidden="true"></div><div class="ambient ambient-two" aria-hidden="true"></div>
+  <header class="topbar">
+    <a class="brand" href="#home" aria-label="AI Academy home"><span class="brand-mark">A<span>I</span></span><span>AI <b>ACADEMY</b><small>EXPLORE. EXPERIMENT. UNDERSTAND.</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link active" href="#home">Home</a><a class="nav-link" href="#explore">Explore</a><a class="nav-link" href="#lab">AI Lab</a><a class="nav-link" href="#city">AI City</a><a class="nav-link" href="#journey">My Journey</a>
+    </nav>
+    <div class="top-level"><span class="level-dot"></span><span id="nav-level">LEVEL 01</span><b id="nav-xp">0 XP</b></div>
+    <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation">☰</button>
+  </header>
+
+  <main>
+    <section class="page active-page" id="home">
+      <div class="hero">
+        <div class="hero-copy">
+          <div class="eyebrow"><span class="pulse"></span> YOUR INTERACTIVE AI LEARNING WORLD</div>
+          <h1>Understand the<br><span class="gradient-text">intelligence</span><br>shaping tomorrow.</h1>
+          <p class="hero-intro">AI is changing the world. Don't just read about it. Step inside, experiment with the ideas, and learn how to use it responsibly.</p>
+          <div class="hero-actions"><a class="button button-primary" href="#explore">Enter the academy <span>↗</span></a><a class="button button-quiet" href="#lab">Open the AI Lab <span>⌁</span></a></div>
+          <div class="hero-proof"><div class="proof-avatars"><i>A</i><i>I</i><i>+</i></div><span>Learn at your pace. Build real understanding.</span></div>
+        </div>
+        <div class="hero-art" aria-label="Abstract animated neural network illustration">
+          <div class="orbit orbit-a"></div><div class="orbit orbit-b"></div><div class="orbit orbit-c"></div>
+          <div class="core"><span class="core-eye">AI</span><span class="core-caption">NEURAL CORE</span></div>
+          <span class="node node-a">DATA</span><span class="node node-b">LEARN</span><span class="node node-c">CREATE</span><span class="node node-d">ETHICS</span>
+          <span class="art-coordinate">SYSTEM 01 / ACTIVE</span>
+        </div>
+      </div>
+
+      <div class="section-kicker"><span>01 / YOUR STARTING POINT</span><span class="line"></span><span id="welcome-label">WELCOME, EXPLORER</span></div>
+      <div class="home-grid">
+        <article class="panel journey-panel"><div class="panel-heading"><div><span class="mini-label">YOUR PROGRESS</span><h2>Keep moving forward.</h2></div><span class="level-pill" id="home-level">LEVEL 01</span></div><div class="xp-row"><strong id="home-xp">0 <small>XP</small></strong><span id="next-level">100 XP to Explorer</span></div><div class="progress-track"><span id="xp-bar" style="width:0%"></span></div><div class="progress-foot"><span id="progress-count">0 activities completed</span><span id="xp-next">0 / 100 XP</span></div><a class="text-link" href="#journey">View your journey <span>→</span></a></article>
+        <article class="panel discovery-panel"><div class="mini-label">DAILY DISCOVERY <span class="live-tag">FIELD NOTE 001</span></div><div class="discovery-symbol">✳</div><h2>AI learns patterns.<br>It doesn't think like you do.</h2><p>Machine learning systems find patterns in examples. Their results depend on the data and the way they are designed.</p><button class="text-link button-link" id="new-fact">Discover another fact ↗</button></article>
+      </div>
+
+      <div class="section-kicker"><span>02 / CHOOSE YOUR PATH</span><span class="line"></span><span>THREE WAYS TO EXPLORE</span></div>
+      <div class="path-grid">
+        <a class="path-card path-learn" href="#explore"><div class="path-top"><span class="path-index">01</span><span class="path-icon">◫</span></div><div class="path-art art-books"><span>01</span><span>02</span><span>03</span></div><h3>Learning Academy</h3><p>Build your understanding, one discovery at a time.</p><span class="path-cta">Explore lessons <b>↗</b></span></a>
+        <a class="path-card path-lab" href="#lab"><div class="path-top"><span class="path-index">02</span><span class="path-icon">⌘</span></div><div class="path-art art-lab"><span class="lab-dot"></span><span class="lab-ring"></span><span class="lab-cross">+</span></div><h3>AI Lab</h3><p>Test ideas, train a model, and see what changes.</p><span class="path-cta">Start experimenting <b>↗</b></span></a>
+        <a class="path-card path-city" href="#city"><div class="path-top"><span class="path-index">03</span><span class="path-icon">⌖</span></div><div class="path-art art-city"><span></span><span></span><span></span><span></span></div><h3>AI City</h3><p>Travel through districts built around AI challenges.</p><span class="path-cta">Explore the city <b>↗</b></span></a>
+      </div>
+    </section>
+
+    <section class="page" id="explore">
+      <div class="page-heading"><div class="eyebrow">THE LEARNING ACADEMY / 01</div><h1>Start with <span class="gradient-text">understanding.</span></h1><p>Three essential chapters. Short explanations, practical examples, and quick checks to turn ideas into knowledge.</p></div>
+      <div class="lesson-list">
+        <article class="lesson-row"><div class="lesson-number">01</div><div class="lesson-visual visual-fundamentals"><span class="visual-orbit"></span><b>AI</b></div><div class="lesson-copy"><span class="mini-label">THE FOUNDATIONS · 8 MIN</span><h2>How AI Learns</h2><p>Discover what artificial intelligence is, how machine learning finds patterns, and why training data matters.</p><div class="lesson-tags"><span>AI basics</span><span>Machine learning</span><span>Data</span></div></div><div class="lesson-action"><span class="lesson-status" id="status-fundamentals">NOT STARTED</span><button class="button button-outline lesson-start" data-lesson="fundamentals">Begin lesson ↗</button></div></article>
+        <article class="lesson-row"><div class="lesson-number">02</div><div class="lesson-visual visual-tools"><span class="prompt-line"></span><span class="prompt-line short"></span><span class="prompt-cursor">▍</span></div><div class="lesson-copy"><span class="mini-label">PRACTICAL SKILLS · 7 MIN</span><h2>Ask Better Questions</h2><p>Learn how context, clear instructions, and useful constraints can make an AI prompt more effective.</p><div class="lesson-tags"><span>Prompting</span><span>Critical thinking</span><span>Verification</span></div></div><div class="lesson-action"><span class="lesson-status" id="status-tools">NOT STARTED</span><button class="button button-outline lesson-start" data-lesson="tools">Begin lesson ↗</button></div></article>
+        <article class="lesson-row"><div class="lesson-number">03</div><div class="lesson-visual visual-ethics"><span class="ethics-eye">◉</span><span class="ethics-line"></span></div><div class="lesson-copy"><span class="mini-label">RESPONSIBLE AI · 9 MIN</span><h2>Use AI Responsibly</h2><p>Explore fairness, privacy, accuracy, and how to make thoughtful decisions when using AI.</p><div class="lesson-tags"><span>Fairness</span><span>Privacy</span><span>Responsibility</span></div></div><div class="lesson-action"><span class="lesson-status" id="status-ethics">NOT STARTED</span><button class="button button-outline lesson-start" data-lesson="ethics">Begin lesson ↗</button></div></article>
+      </div>
+      <div class="inline-note"><span>✦</span><p><b>Learning tip</b> — You can revisit any chapter whenever you want. Your first completion earns Academy XP.</p></div>
+    </section>
+
+    <section class="page" id="lesson">
+      <button class="back-link" id="back-explore">← Back to Explore</button><div id="lesson-content"></div>
+    </section>
+
+    <section class="page" id="lab">
+      <div class="page-heading"><div class="eyebrow">THE EXPERIMENT FLOOR / 02</div><h1>Curiosity is your <span class="gradient-text">superpower.</span></h1><p>Step beyond explanations. Change the inputs, run an experiment, and inspect the results. These are simplified educational simulations, not commercial AI models.</p></div>
+      <div class="lab-feature"><div><span class="mini-label">EXPERIMENT 01 / INTERACTIVE</span><h2>Train a tiny classifier.</h2><p>Teach a simple model to sort fruit using example data. Add training examples, then test it with fruit it has never seen.</p><div class="lab-stat-row"><span><b>2</b> categories</span><span><b>6</b> starter examples</span><span><b>0</b> test runs</span></div><button class="button button-primary" id="open-trainer">Enter training lab ↗</button></div><div class="classifier-art"><div class="class-orb orb-apple">●<small>APPLE</small></div><div class="class-orb orb-orange">●<small>ORANGE</small></div><div class="class-link">→</div><div class="classifier-chip">MODEL<br><b>01</b></div></div></div>
+      <div class="lab-tools"><article class="tool-card"><span class="tool-icon">⌘</span><span class="mini-label">EXPERIMENT 02</span><h3>Prompt Forge</h3><p>Build a clearer prompt by choosing a task, audience, context, and output format.</p><button class="text-link" id="open-forge">Open Prompt Forge ↗</button></article><article class="tool-card"><span class="tool-icon">◎</span><span class="mini-label">EXPERIMENT 03</span><h3>Bias Detective</h3><p>Investigate fictional AI systems, examine evidence, and identify fairness concerns.</p><button class="text-link" id="open-bias">Investigate a case ↗</button></article></div>
+      <div id="lab-workspace" class="workspace hidden"></div>
+    </section>
+
+    <section class="page" id="city">
+      <div class="page-heading"><div class="eyebrow">THE WORLD OF AI / 03</div><h1>Welcome to <span class="gradient-text">AI City.</span></h1><p>Every district reveals a different part of artificial intelligence. Choose a destination and complete its challenge to move closer to Academy mastery.</p></div>
+      <div class="city-scene"><div class="city-sky"><span class="city-sun"></span><span class="skyline s-one"></span><span class="skyline s-two"></span><span class="skyline s-three"></span><span class="skyline s-four"></span><span class="skyline s-five"></span><div class="city-label">AI CITY <small>EST. 2026 · KNOWLEDGE DISTRICT</small></div></div><div class="city-road"><span>DATA HIGHWAY</span><i></i><i></i><i></i></div></div>
+      <div class="district-grid">
+        <article class="district-card"><span class="district-id">DISTRICT 01</span><div class="district-emblem data-emblem">▦</div><h3>Data District</h3><p>Discover how examples become patterns and predictions.</p><button class="button button-outline district-open" data-district="data">Enter district ↗</button></article>
+        <article class="district-card"><span class="district-id">DISTRICT 02</span><div class="district-emblem prompt-emblem">⌘</div><h3>Prompt Plaza</h3><p>Turn vague instructions into clear, useful prompts.</p><button class="button button-outline district-open" data-district="prompt">Enter district ↗</button></article>
+        <article class="district-card"><span class="district-id">DISTRICT 03</span><div class="district-emblem ethics-emblem">◉</div><h3>Ethics Avenue</h3><p>Make thoughtful choices about fairness and privacy.</p><button class="button button-outline district-open" data-district="ethics">Enter district ↗</button></article>
+        <article class="district-card locked"><span class="district-id">DISTRICT 04 · LOCKED</span><div class="district-emblem neural-emblem">⌁</div><h3>Neural Network Tower</h3><p>Advanced challenges unlock after all three lessons.</p><span class="lock-note">◇ Complete the Learning Academy</span></article>
+        <article class="district-card locked"><span class="district-id">DISTRICT 05 · LOCKED</span><div class="district-emblem final-emblem">✦</div><h3>Academy Central</h3><p>Your final combined challenge awaits at the center.</p><span class="lock-note">◇ Complete the Tower challenge</span></article>
+      </div>
+      <div id="city-challenge" class="workspace hidden"></div>
+    </section>
+
+    <section class="page" id="journey">
+      <div class="page-heading"><div class="eyebrow">YOUR PERSONAL RECORD / 04</div><h1>Every step <span class="gradient-text">counts.</span></h1><p>Your progress is saved in this browser. No account is needed.</p></div>
+      <div class="journey-summary"><div class="summary-card"><span class="mini-label">TOTAL EXPERIENCE</span><strong id="journey-xp">0 XP</strong><span>Earn XP by completing activities.</span></div><div class="summary-card"><span class="mini-label">CURRENT LEVEL</span><strong id="journey-level">01 · Beginner</strong><span id="journey-next">100 XP to Explorer</span></div><div class="summary-card"><span class="mini-label">ACTIVITIES COMPLETE</span><strong id="journey-done">0</strong><span>First-time completions.</span></div></div>
+      <div class="journey-columns"><article class="panel"><div class="mini-label">ACHIEVEMENTS</div><h2>Milestones worth keeping.</h2><div id="badge-list" class="badge-list"></div></article><article class="panel"><div class="mini-label">RECENT ACTIVITY</div><h2>Your learning trail.</h2><div id="activity-list" class="activity-list"><p class="muted">Your first completed activity will appear here.</p></div></article></div>
+      <div class="data-tools"><div><h3>Your data stays yours.</h3><p>Export a backup or reset this browser's progress.</p></div><div><button class="button button-outline" id="export-data">Export progress JSON</button><button class="button button-danger" id="reset-data">Reset progress</button></div></div>
+    </section>
+
+    <section class="page" id="about"><div class="page-heading"><div class="eyebrow">ABOUT THIS PROJECT</div><h1>Knowledge with <span class="gradient-text">purpose.</span></h1><p>AI Academy is a student-centered learning experience designed to make artificial intelligence understandable, practical, and responsible.</p></div><div class="about-grid"><article class="panel"><span class="mini-label">OUR PURPOSE</span><h2>Learn the technology. Understand the impact.</h2><p>Artificial intelligence is becoming part of everyday life. AI Academy helps students understand the ideas behind it, experiment with simplified models, and think critically about its effects.</p></article><article class="panel"><span class="mini-label">BUILT FOR LEARNING</span><h2>Explore at your own pace.</h2><p>Lessons, simulations, challenges, and progress tracking work directly in your browser. No account, paid service, or external AI API is required.</p></article></div><div class="sources"><span class="mini-label">FURTHER READING</span><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noreferrer">NIST AI Risk Management Framework ↗</a><a href="https://www.unesco.org/en/artificial-intelligence/recommendation-ethics" target="_blank" rel="noreferrer">UNESCO Recommendation on the Ethics of AI ↗</a><a href="https://ai.google/responsibility/principles/" target="_blank" rel="noreferrer">Google AI Principles ↗</a></div></section>
+  </main>
+  <footer><a class="footer-brand" href="#home">AI <b>ACADEMY</b></a><span>Explore. Experiment. Understand.</span><span>Designed for curious minds <span class="footer-star">✳</span></span></footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
