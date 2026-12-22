@@ -215,7 +215,7 @@ function runCityGame(){
  const roundRect=(x,y,w,h,r,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();};
  function paint(now){
   ctx.clearRect(0,0,900,480);
-  const bg=ctx.createLinearGradient(0,0,0,480);bg.addColorStop(0,"#101f36");bg.addColorStop(1,"#07111f");ctx.fillStyle=bg;ctx.fillRect(0,0,900,480);
+  ctx.fillStyle="#0b1728";ctx.fillRect(0,0,900,480);
   ctx.fillStyle="#142b42";ctx.beginPath();ctx.moveTo(205,0);ctx.lineTo(695,0);ctx.lineTo(850,480);ctx.lineTo(50,480);ctx.closePath();ctx.fill();
   ctx.strokeStyle="rgba(119,167,204,.34)";ctx.lineWidth=4;ctx.setLineDash([22,18]);ctx.beginPath();ctx.moveTo(368,0);ctx.lineTo(330,480);ctx.moveTo(532,0);ctx.lineTo(570,480);ctx.stroke();ctx.setLineDash([]);
   for(let i=0;i<7;i++){const y=(i*90+(now*.12)%90);ctx.fillStyle="rgba(111,157,194,.08)";ctx.fillRect(205-(y/480)*155,y,490+(y/480)*310,2);}
