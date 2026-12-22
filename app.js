@@ -332,3 +332,29 @@ if(typeof renderMissions==="function")renderMissions();
     },420);
   });
 })();
+
+/* Keep the illustrated map and district cards in sync with progression. */
+function cityUnlocks(){
+  const lessons=["fundamentals","tools","ethics"].every(id=>!!progress.completed[id]);
+  const firstDistricts=["city-data","city-prompt","city-ethics"].every(id=>!!progress.completed[id]);
+  const towerDone=!!progress.completed["city-tower"];
+  const unlocked={data:true,prompt:true,ethics:true,tower:lessons,central:firstDistricts&&towerDone};
+  const done={data:!!progress.completed["city-data"],prompt:!!progress.completed["city-prompt"],ethics:!!progress.completed["city-ethics"],tower:towerDone,central:!!progress.completed["city-central"]};
+  const labels={data:"Data District",prompt:"Prompt Plaza",ethics:"Ethics Avenue",tower:"Neural Tower",central:"Academy Central"};
+  Object.keys(unlocked).forEach(id=>{
+    document.querySelectorAll('[data-district="'+id+'"]').forEach(button=>{
+      button.disabled=!unlocked[id];
+      button.classList.toggle("locked",!unlocked[id]);
+      button.classList.toggle("completed",done[id]);
+      const status=button.querySelector("em");
+      if(status)status.textContent=done[id]?"CLEARED ✓":unlocked[id]?"ENTER ↗":"LOCKED";
+    });
+  });
+  const tower=document.querySelector("#district-tower");
+  const central=document.querySelector("#district-central");
+  if(tower){tower.classList.toggle("locked",!lessons);tower.classList.toggle("completed",towerDone);tower.querySelector(".district-id").textContent=lessons?"DISTRICT 04":"DISTRICT 04 · LOCKED";const b=tower.querySelector(".district-open");b.disabled=!lessons;b.textContent=towerDone?"Replay tower challenge":lessons?"Enter district ↗":"Complete all lessons first";}
+  if(central){const open=firstDistricts&&towerDone;central.classList.toggle("locked",!open);central.classList.toggle("completed",done.central);central.querySelector(".district-id").textContent=open?"DISTRICT 05":"DISTRICT 05 · LOCKED";const b=central.querySelector(".district-open");b.disabled=!open;b.textContent=done.central?"Replay graduation challenge":open?"Enter district ↗":"Clear three districts and the Tower";}
+  ["data","prompt","ethics"].forEach(id=>{const card=document.querySelector('#city .district-card [data-district="'+id+'"]')?.closest(".district-card");if(card)card.classList.toggle("completed",done[id]);});
+  const count=document.querySelector("#city-cleared-count");if(count)count.textContent=Object.values(done).filter(Boolean).length+" / 5";
+}
+cityUnlocks();
