@@ -303,3 +303,32 @@ document.querySelector("#reset-data").onclick=()=>{
 renderProgress();
 if(typeof cityUnlocks==="function")cityUnlocks();
 if(typeof renderMissions==="function")renderMissions();
+
+
+/* Interactive home model: a small, transparent pattern-recognition demo. */
+(function connectHomeSimulator(){
+  const choices=[...document.querySelectorAll(".signal-choice")];
+  const run=document.querySelector("#run-simulator");
+  const result=document.querySelector("#simulator-result");
+  const core=document.querySelector("#signal-core");
+  if(!choices.length||!run||!result||!core)return;
+  let signal="sun";
+  const labels={sun:"Sunny",rain:"Rainy",cloud:"Cloudy"};
+  choices.forEach(button=>button.addEventListener("click",()=>{
+    signal=button.dataset.signal;
+    choices.forEach(item=>item.classList.toggle("active",item===button));
+    result.textContent=labels[signal]+" signal selected. Run the model to see its prediction.";
+    core.textContent="AI";
+    core.classList.remove("model-running","model-result");
+  }));
+  run.addEventListener("click",()=>{
+    core.classList.remove("model-result");core.classList.add("model-running");
+    result.textContent="Scanning the input and comparing learned patterns…";
+    window.setTimeout(()=>{
+      const predictions={sun:"Prediction: HIGH solar output. The model matched a strong sunlight pattern.",rain:"Prediction: LOW solar output. The model matched a low-light pattern.",cloud:"Prediction: MODERATE solar output. The model matched a partial-light pattern."};
+      core.classList.remove("model-running");core.classList.add("model-result");
+      core.textContent=signal==="sun"?"HIGH":signal==="rain"?"LOW":"MID";
+      result.textContent=predictions[signal];
+    },420);
+  });
+})();
