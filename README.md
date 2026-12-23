@@ -16,7 +16,7 @@ No build tools or server are required. Open `index.html` in a modern browser, or
 - **AI Lab:** A rule-based fruit classifier, Prompt Forge, and a bias investigation.
 - **AI City:** Three introductory district challenges.
 - **My Journey:** Browser-local progress, achievements, activity history, and JSON export.
-- **Reference Page (`references.html`):** TSA challenge links, AI research sources, and the required submission-document checklist.
+- **Reference Page (`references.html`):** current TSA rules, the rating form, AI research sources, technology disclosure, GenAI-use disclosure, and required submission-document status.
 - **About:** Project purpose and a link to the Reference Page.
 
 ## Technology
