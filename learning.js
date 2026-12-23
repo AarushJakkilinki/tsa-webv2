@@ -87,50 +87,23 @@
     completeModule("fundamentals");
   });
 
-  const promptFields = ["prompt-task", "prompt-context", "prompt-audience", "prompt-format", "prompt-constraints"];
-  const promptScore = () => {
-    const task = document.getElementById("prompt-task").value.trim();
-    const context = document.getElementById("prompt-context").value.trim();
-    const audience = document.getElementById("prompt-audience").value.trim();
-    const format = document.getElementById("prompt-format").value;
-    const constraints = document.getElementById("prompt-constraints").value.trim();
-    const meaningful = value => value.split(/\s+/).filter(word => word.length > 1).length;
-    const actionVerbs = ["create", "compare", "explain", "summarize", "design", "analyze", "plan", "generate", "write", "evaluate", "outline", "identify", "develop", "build", "classify", "recommend", "research", "draft", "organize", "calculate", "teach", "review", "solve", "describe", "prepare"];
-    const hasAction = actionVerbs.some(verb => new RegExp("\\b" + verb + "\\b", "i").test(task));
-    const checks = [
-      { points: 25, passed: meaningful(task) >= 6, tip: "Make the task specific and describe the job in at least six meaningful words." },
-      { points: 20, passed: meaningful(context) >= 7, tip: "Add context so the tool understands the situation and relevant details." },
-      { points: 15, passed: meaningful(audience) >= 2, tip: "Name the intended reader or user." },
-      { points: 15, passed: Boolean(format), tip: "Choose a clear output format." },
-      { points: 15, passed: meaningful(constraints) >= 5, tip: "Add useful limits, requirements, or quality checks." },
-      { points: 10, passed: hasAction, tip: "Use a clear action verb such as compare, explain, design, or analyze." }
-    ];
-    const score = checks.reduce((total, check) => total + (check.passed ? check.points : 0), 0);
-    const feedback = checks.filter(check => !check.passed).map(check => check.tip);
-    const prompt = [
-      "TASK: " + (task || "Not provided"),
-      "CONTEXT: " + (context || "Not provided"),
-      "AUDIENCE: " + (audience || "Not provided"),
-      "FORMAT: " + (format || "Not selected"),
-      "CONSTRAINTS: " + (constraints || "Not provided")
-    ].join("\n\n");
-    document.getElementById("prompt-preview").textContent = prompt;
-    document.getElementById("prompt-score-fill").style.width = score + "%";
-    document.getElementById("prompt-score-label").textContent =
-      "Prompt quality: " + score + " / 100. " +
-      (feedback.length ? "Improve: " + feedback.join(" ") : "Strong structure. Review the prompt before using it.");
+  document.getElementById("check-prompt-review")?.addEventListener("click", () => {
+    const answer = document.querySelector('input[name="prompt-review"]:checked');
+    const feedback = document.getElementById("prompt-review-feedback");
+    if (!answer) { feedback.textContent = "Choose a prompt before checking."; return; }
+    if (answer.value !== "strong") {
+      feedback.textContent = "Not quite. A useful prompt gives the task, audience, output format, and details needed to judge the answer. Try again.";
+      return;
+    }
+    feedback.textContent = "Correct. This prompt defines the task, audience, structure, required details, and source-checking expectation.";
     const button = document.getElementById("complete-tools");
-    button.disabled = score < 70 || !!progress.completed.tools;
-    return score;
-  };
-  promptFields.forEach(id => {
-    const field = document.getElementById(id);
-    field?.addEventListener("input", promptScore);
-    field?.addEventListener("change", promptScore);
+    button.disabled = false;
+    button.textContent = "Complete practical module · earn 25 XP";
   });
   document.getElementById("complete-tools")?.addEventListener("click", () => {
-    if (promptScore() < 70) return;
-    document.getElementById("prompt-score-label").textContent = "Great work. Your prompt includes a clear task, context, audience, format, and constraints.";
+    const answer = document.querySelector('input[name="prompt-review"]:checked');
+    if (answer?.value !== "strong") return;
+    document.getElementById("prompt-review-feedback").textContent = "Great work. You identified the prompt with the clearest instructions and quality checks.";
     completeModule("tools");
   });
 
@@ -168,5 +141,4 @@
   });
   updateCoverage();
   renderProgress();
-  promptScore();
 })();
