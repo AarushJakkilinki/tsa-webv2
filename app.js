@@ -91,9 +91,7 @@ function openForge(){
   const specificity=/\b(who|what|when|where|why|how|include|compare|explain|calculate|create|list|analy[sz]e|evaluate|describe)\b/i.test(task)?10:0;
   const score=Math.min(100,points.reduce((a,b)=>a+b,0)+specificity);
   const parts=values.map((v,i)=>v?labels[i]+": "+v:"").filter(Boolean);
-  document.querySelector("#forge-preview").textContent=parts.length?parts.join("
-
-"):"Your prompt will appear here as you build it.";
+  document.querySelector("#forge-preview").textContent=parts.length?parts.join("\n\n"):"Your prompt will appear here as you build it.";
   document.querySelector("#forge-score").textContent=score;
   document.querySelector("#quality-fill").style.width=score+"%";
   document.querySelector("#quality-label").textContent=score>=85?"Excellent prompt":score>=70?"Strong prompt":score>=45?"Getting clearer":"Needs more detail";
