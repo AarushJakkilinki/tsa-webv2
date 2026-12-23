@@ -119,8 +119,24 @@ function openForge(){
   area.querySelector("#quality-feedback").textContent=score>=85?"Your prompt gives a clear task and useful requirements. Review the checklist for any optional refinements.":missing.length?"To strengthen it, add: "+missing.join(", ")+". A prompt can be concise and still score well when its instructions are specific.":"Good coverage. Check that each requested feature is clear and achievable.";
   area.querySelector("#forge-checklist").innerHTML=results.map(t=>'<li class="'+(t.ok?"met":"")+'">'+(t.ok?"✓":"○")+" "+t.name+' <span>'+t.points+' pts</span></li>').join("");
  };
- run.onclick=runTests;
- input.addEventListener("input",()=>{area.querySelector("#quality-label").textContent="Prompt changed · run tests again";area.querySelector("#forge-score").textContent="—";area.querySelector("#quality-fill").style.width="0%";});
+ run.type="button";
+ run.addEventListener("click",()=>{
+  try{
+   if(!input.value.trim()){
+    area.querySelector("#forge-score").textContent="0";
+    area.querySelector("#quality-label").textContent="Prompt needed";
+    area.querySelector("#quality-feedback").textContent="Paste a prompt into the box before running the tests.";
+    return;
+   }
+   runTests();
+  }catch(error){
+   console.error("Prompt Forge test error:",error);
+   area.querySelector("#forge-score").textContent="!";
+   area.querySelector("#quality-label").textContent="Test could not finish";
+   area.querySelector("#quality-feedback").textContent="The test encountered an error. Refresh the page and try again. If it continues, report this message to the site team.";
+  }
+ });
+ input.addEventListener("input",()=>{area.querySelector("#quality-label").textContent="Prompt changed · run tests again";area.querySelector("#forge-score").textContent="—";area.querySelector("#quality-fill").style.width="0%";area.querySelector("#quality-feedback").textContent="Your prompt has changed. Run the tests again to see the updated score.";});
  copy.onclick=async()=>{if(!input.value.trim()){area.querySelector("#forge-copy-status").textContent="Paste a prompt first.";return}try{await navigator.clipboard.writeText(input.value);area.querySelector("#forge-copy-status").textContent="Prompt copied."}catch(e){area.querySelector("#forge-copy-status").textContent="Select the prompt text and copy it."}};
 }
 const menuButton=document.querySelector("#menu-toggle"),mainNav=document.querySelector("#main-nav");
