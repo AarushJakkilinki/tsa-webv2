@@ -25,20 +25,21 @@
   let progress = readProgress();
   document.body.dataset.theme = progress.activeTheme || "default";
 
-  // Mix every learning-module multiple-choice question on each page load.
+  // Shuffle choices within each answer group without changing their correct values.
   document.querySelectorAll(".exercise").forEach(exercise => {
-    const labels = Array.from(exercise.querySelectorAll("label")).filter(label => label.querySelector('input[type="radio"]'));
-    for (let index = labels.length - 1; index > 0; index--) {
-      const swapIndex = Math.floor(Math.random() * (index + 1));
-      [labels[index], labels[swapIndex]] = [labels[swapIndex], labels[index]];
-    }
-    if (labels.length > 1) {
-      const parent = labels[0].parentNode;
-      const anchor = document.createTextNode("");
-      parent.insertBefore(anchor, labels[0]);
-      labels.forEach(label => parent.insertBefore(label, anchor));
-      parent.removeChild(anchor);
-    }
+    const groups = new Map();
+    exercise.querySelectorAll('label:has(input[type="radio"])').forEach(label => {
+      const parent = label.parentElement;
+      if (!groups.has(parent)) groups.set(parent, []);
+      groups.get(parent).push(label);
+    });
+    groups.forEach((labels, parent) => {
+      for (let index = labels.length - 1; index > 0; index--) {
+        const swapIndex = Math.floor(Math.random() * (index + 1));
+        [labels[index], labels[swapIndex]] = [labels[swapIndex], labels[index]];
+      }
+      labels.forEach(label => parent.appendChild(label));
+    });
   });
 
   function saveProgress() {
@@ -70,10 +71,10 @@
       const done = !!progress.completed[id];
       status.textContent = done ? "COMPLETED ✓" : "NOT COMPLETE";
       status.classList.toggle("done", done);
-      const button = document.getElementById(id === "fundamentals" ? "check-fundamentals" : id === "tools" ? "complete-tools" : "check-ethics");
+      const button = document.getElementById(id === "fundamentals" ? "check-fundamentals" : id === "tools" ? "check-prompt-review" : "check-ethics");
       if (button && done) {
         button.disabled = false;
-        button.textContent = "Completed ✓ · retry without extra XP";
+        button.textContent = "Check answer · XP already earned";
       }
     });
   }
@@ -98,11 +99,13 @@
       return;
     }
     if (answer.value !== "a") {
-      feedback.textContent = "Not quite. A model can struggle when the examples it trained on do not represent the conditions it meets later. Try again.";
+      feedback.textContent = "Not quite. Think about what can happen when a model meets lighting or image quality it did not see during training. Select another answer and check again.";
+      answer.checked = false;
       return;
     }
-    feedback.textContent = "Correct. A model may not generalize well to examples unlike its training data.";
-    completeModule("fundamentals");
+    const earned = completeModule("fundamentals");
+    feedback.textContent = earned ? "Correct! 25 XP added automatically. You can answer again; XP is awarded only once." : "Correct! This module is already complete, so your 25 XP was awarded earlier.";
+    answer.checked = false;
   });
 
   document.getElementById("check-prompt-review")?.addEventListener("click", () => {
@@ -110,11 +113,13 @@
     const feedback = document.getElementById("prompt-review-feedback");
     if (!answer) { feedback.textContent = "Choose a prompt before checking."; return; }
     if (answer.value !== "strong") {
-      feedback.textContent = "Not quite. A useful prompt gives the task, audience, output format, and details needed to judge the answer. Try again.";
+      feedback.textContent = "Not quite. Compare how clearly each option defines the requested comparison, the information to include, and how the result should be presented. Choose again.";
+      answer.checked = false;
       return;
     }
-    feedback.textContent = "Correct. This prompt defines the task, audience, structure, required details, and source-checking expectation. +25 XP awarded.";
-    completeModule("tools");
+    const earned = completeModule("tools");
+    feedback.textContent = earned ? "Correct! 25 XP added automatically. You can answer again; XP is awarded only once." : "Correct! This module is already complete, so your 25 XP was awarded earlier.";
+    answer.checked = false;
   });
 
   document.getElementById("check-ethics")?.addEventListener("click", () => {
@@ -125,11 +130,13 @@
       return;
     }
     if (answer.value !== "b") {
-      feedback.textContent = "Review the risks. More data is not automatically better, and no AI tool can promise perfect results. Try again.";
+      feedback.textContent = "Not quite. Consider which response protects people while still checking the system's reliability and fairness. Select another answer and check again.";
+      answer.checked = false;
       return;
     }
-    feedback.textContent = "Correct. Responsible use means limiting personal data, evaluating the tool, and keeping people accountable.";
-    completeModule("ethics");
+    const earned = completeModule("ethics");
+    feedback.textContent = earned ? "Correct! 25 XP added automatically. You can answer again; XP is awarded only once." : "Correct! This module is already complete, so your 25 XP was awarded earlier.";
+    answer.checked = false;
   });
 
   const coverageSlider = document.getElementById("coverage-slider");
