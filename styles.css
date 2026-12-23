@@ -747,60 +747,93 @@ body[data-theme="violet"] .accent-text{color:#d2a8ff}
 .brand small{display:none}
 
 
-/* Complete site-wide theme palettes: every page surface, not just navigation. */
+
+/* Cohesive theme system shared by every page. */
+body[data-theme="default"] {
+  --bg:#080f1d; --surface:#101b2d; --raised:#17243a; --line:#263750;
+  --blue:#5964db; --cyan:#43d9e8; --violet:#9b7bff; --teal:#38c9a5;
+  --text:#f4f7ff; --muted:#a8b5ca; --soft:#8192aa; --field:#14243a;
+}
 body[data-theme="forest"] {
-  --bg:#071710; --surface:#10251b; --raised:#193326; --line:#315342;
-  --blue:#65d69d; --cyan:#70e5b5; --violet:#a5d18a; --teal:#59c99a;
-  --text:#effbf2; --muted:#a8c4b0;
+  --bg:#0b1713; --surface:#12251d; --raised:#1b3428; --line:#355747;
+  --blue:#347d5b; --cyan:#78d6a5; --violet:#a9c98b; --teal:#62c99a;
+  --text:#f0f8f1; --muted:#b1c9b8; --soft:#8eaa98; --field:#193528;
 }
 body[data-theme="sunset"] {
-  --bg:#1b100f; --surface:#2a1917; --raised:#39221e; --line:#634039;
-  --blue:#ff9a72; --cyan:#ffc078; --violet:#e78c9c; --teal:#e6a16f;
-  --text:#fff4ed; --muted:#d4b2a6;
+  --bg:#1b1212; --surface:#2a1c1b; --raised:#3b2825; --line:#65463d;
+  --blue:#b75d43; --cyan:#ffc18b; --violet:#e39a9b; --teal:#e6a16f;
+  --text:#fff5ee; --muted:#d8bdb1; --soft:#b9998e; --field:#392622;
 }
 body[data-theme="ice"] {
-  --bg:#081827; --surface:#10283b; --raised:#18364d; --line:#365b73;
-  --blue:#72c8f0; --cyan:#9cecff; --violet:#a7c7ff; --teal:#72d9d2;
-  --text:#f0faff; --muted:#adc9d9;
+  --bg:#091824; --surface:#11293a; --raised:#1b3a50; --line:#3a6078;
+  --blue:#347fa7; --cyan:#9cecff; --violet:#a8c8f4; --teal:#72d9d2;
+  --text:#f0faff; --muted:#b4cfdf; --soft:#8eafc3; --field:#18364b;
 }
 body[data-theme="violet"] {
-  --bg:#130d20; --surface:#21172f; --raised:#30213f; --line:#503b68;
-  --blue:#b28aff; --cyan:#d2a8ff; --violet:#c18aff; --teal:#8bd8d2;
-  --text:#faf3ff; --muted:#c4b2d4;
+  --bg:#140f1d; --surface:#241a30; --raised:#342442; --line:#59436e;
+  --blue:#8057b5; --cyan:#d4b1ff; --violet:#c18aff; --teal:#8bd8d2;
+  --text:#fbf5ff; --muted:#c9bad7; --soft:#a896ba; --field:#30213e;
 }
-body[data-theme="forest"] .topbar,body[data-theme="sunset"] .topbar,
-body[data-theme="ice"] .topbar,body[data-theme="violet"] .topbar {background:var(--bg);border-color:var(--line)}
-body[data-theme="forest"] .panel,body[data-theme="forest"] .summary-card,body[data-theme="forest"] .tool-card,
-body[data-theme="forest"] .path-card,body[data-theme="forest"] .lesson-row,body[data-theme="forest"] .lab-feature,
-body[data-theme="forest"] .workspace,body[data-theme="forest"] .challenge-feature,body[data-theme="forest"] .mission-board,
-body[data-theme="forest"] .theme-shop,body[data-theme="forest"] .theme-card,body[data-theme="forest"] .district-card,
-body[data-theme="sunset"] .panel,body[data-theme="sunset"] .summary-card,body[data-theme="sunset"] .tool-card,
-body[data-theme="sunset"] .path-card,body[data-theme="sunset"] .lesson-row,body[data-theme="sunset"] .lab-feature,
-body[data-theme="sunset"] .workspace,body[data-theme="sunset"] .challenge-feature,body[data-theme="sunset"] .mission-board,
-body[data-theme="sunset"] .theme-shop,body[data-theme="sunset"] .theme-card,body[data-theme="sunset"] .district-card,
-body[data-theme="ice"] .panel,body[data-theme="ice"] .summary-card,body[data-theme="ice"] .tool-card,
-body[data-theme="ice"] .path-card,body[data-theme="ice"] .lesson-row,body[data-theme="ice"] .lab-feature,
-body[data-theme="ice"] .workspace,body[data-theme="ice"] .challenge-feature,body[data-theme="ice"] .mission-board,
-body[data-theme="ice"] .theme-shop,body[data-theme="ice"] .theme-card,body[data-theme="ice"] .district-card,
-body[data-theme="violet"] .panel,body[data-theme="violet"] .summary-card,body[data-theme="violet"] .tool-card,
-body[data-theme="violet"] .path-card,body[data-theme="violet"] .lesson-row,body[data-theme="violet"] .lab-feature,
-body[data-theme="violet"] .workspace,body[data-theme="violet"] .challenge-feature,body[data-theme="violet"] .mission-board,
-body[data-theme="violet"] .theme-shop,body[data-theme="violet"] .theme-card,body[data-theme="violet"] .district-card {
-  background:var(--surface);border-color:var(--line);color:var(--text);
-}
-body[data-theme] .page-heading h1,body[data-theme] h1,body[data-theme] h2,body[data-theme] h3,
-body[data-theme] .panel h2,body[data-theme] .tool-card h3 {color:var(--text)}
-body[data-theme] .accent-text {background:none;color:var(--cyan);-webkit-text-fill-color:var(--cyan)}
-body[data-theme] .button-primary {background:var(--blue);border-color:var(--blue);color:#fff}
-body[data-theme] .button-outline,body[data-theme] .button-quiet {background:var(--raised);border-color:var(--line);color:var(--text)}
-body[data-theme] .nav-link,body[data-theme] .muted,body[data-theme] .page-heading>p,
-body[data-theme] .panel p,body[data-theme] .tool-card p,body[data-theme] .path-card p {color:var(--muted)}
-body[data-theme] .nav-link.active:after,body[data-theme] .progress-track span {background:var(--cyan)}
+
+/* Apply the palette to the full page canvas and the shared navigation. */
+body[data-theme] {background:var(--bg);color:var(--text);transition:background-color .25s,color .25s}
+body[data-theme] .topbar {background:var(--bg);border-color:var(--line)}
 body[data-theme] .brand-mark {background:var(--raised);border-color:var(--blue);color:var(--cyan)}
-body[data-theme] .city-scene,body[data-theme] .district-map,body[data-theme] .lesson-lab,
-body[data-theme] .training-demo,body[data-theme] .exercise {border-color:var(--line)}
-body[data-theme="forest"] .city-scene,body[data-theme="forest"] .city-map,
-body[data-theme="sunset"] .city-scene,body[data-theme="sunset"] .city-map,
-body[data-theme="ice"] .city-scene,body[data-theme="ice"] .city-map,
-body[data-theme="violet"] .city-scene,body[data-theme="violet"] .city-map {background:var(--raised)}
+body[data-theme] .nav-link {color:var(--muted)}
+body[data-theme] .nav-link:hover,body[data-theme] .nav-link.active {color:var(--text)}
+body[data-theme] .nav-link.active:after {background:var(--cyan)}
+body[data-theme] .top-level,body[data-theme] .eyebrow,body[data-theme] .mini-label,
+body[data-theme] .section-kicker,body[data-theme] .district-id {color:var(--soft)}
+body[data-theme] h1,body[data-theme] h2,body[data-theme] h3,body[data-theme] h4,
+body[data-theme] .page-heading h1,body[data-theme] .hero h1 {color:var(--text)}
+body[data-theme] .accent-text {background:none;color:var(--cyan);-webkit-text-fill-color:var(--cyan)}
+body[data-theme] p,body[data-theme] .hero-intro,body[data-theme] .page-heading>p,
+body[data-theme] .lesson-copy p,body[data-theme] .tool-card p {color:var(--muted)}
+
+/* Panels, cards, workspaces, lessons, and challenge surfaces. */
+body[data-theme] .panel,body[data-theme] .summary-card,body[data-theme] .tool-card,
+body[data-theme] .path-card,body[data-theme] .lesson-row,body[data-theme] .lab-feature,
+body[data-theme] .theme-shop,body[data-theme] .theme-card,body[data-theme] .district-card,
+body[data-theme] .workspace,body[data-theme] .challenge-feature,body[data-theme] .mission-board,
+body[data-theme] .discovery-panel,body[data-theme] .city-scene,body[data-theme] .city-map,
+body[data-theme] .forge-test-cases,body[data-theme] .prompt-assignment,
+body[data-theme] .prompt-live-preview,body[data-theme] .inline-note,
+body[data-theme] .lesson-detail,body[data-theme] .lesson-content,
+body[data-theme] .assessment-card,body[data-theme] .assessment-question,
+body[data-theme] .city-run-card,body[data-theme] .game-panel {
+  background-color:var(--surface);border-color:var(--line);color:var(--text);
+}
+body[data-theme] .path-card:hover,body[data-theme] .theme-card:hover {border-color:var(--cyan)}
+body[data-theme] .panel-heading,body[data-theme] .lesson-action {color:var(--text)}
+body[data-theme] .level-pill,body[data-theme] .lesson-tags span,
+body[data-theme] .theme-state {border-color:var(--line);color:var(--cyan)}
+body[data-theme] .progress-track {background:var(--raised)}
+body[data-theme] .progress-track span {background:var(--cyan)}
+body[data-theme] .text-link,body[data-theme] .back-link {color:var(--cyan)}
+body[data-theme] .button-primary {background:var(--blue);border-color:var(--blue);color:#fff;box-shadow:none}
+body[data-theme] .button-outline,body[data-theme] .button-quiet {
+  background:var(--raised);border-color:var(--line);color:var(--text)
+}
+body[data-theme] .button-outline:hover,body[data-theme] .button-quiet:hover {border-color:var(--cyan)}
+body[data-theme] input,body[data-theme] textarea,body[data-theme] select,
+body[data-theme] .forge-fields textarea,body[data-theme] .prompt-workshop-fields textarea {
+  background:var(--field);border-color:var(--line);color:var(--text)
+}
+body[data-theme] input::placeholder,body[data-theme] textarea::placeholder {color:var(--soft)}
+body[data-theme] .forge-test-score strong,body[data-theme] .prompt-live-preview strong {color:var(--text)}
+body[data-theme] .forge-checklist li,body[data-theme] .forge-small-note,
+body[data-theme] .prompt-live-preview #city-prompt-advice {color:var(--muted)}
+body[data-theme] .footer,body[data-theme] footer {border-color:var(--line);color:var(--muted)}
+body[data-theme] .city-sky {background:var(--raised)}
+body[data-theme] .city-scene .skyline {border-color:var(--line)}
+body[data-theme] .theme-preview {border-color:var(--line)}
+body[data-theme] .theme-preview .preview-top {background:var(--raised);border-color:var(--line)}
+body[data-theme] .theme-preview .preview-body {background:var(--surface);border-color:var(--line)}
+body[data-theme] .theme-preview .preview-body b {color:var(--text)}
+body[data-theme] .theme-preview .preview-top i,body[data-theme] .theme-preview .preview-body em {background:var(--blue)}
+body[data-theme] .theme-preview .preview-body span {background:var(--muted)}
+body[data-theme] .button:focus-visible,body[data-theme] a:focus-visible,
+body[data-theme] input:focus-visible,body[data-theme] textarea:focus-visible {
+  outline:2px solid var(--cyan);outline-offset:3px
+}
 .challenge-workspace {margin-top:20px}
