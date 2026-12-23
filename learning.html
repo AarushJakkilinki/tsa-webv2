@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#080f1d">
+  <meta name="description" content="Three interactive learning modules covering AI fundamentals, practical AI techniques, and responsible AI use.">
+  <title>Learning Modules | AI Academy</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="learning.js" defer></script>
+  <style>
+    .learning-main{max-width:1220px;margin:0 auto;padding:50px 28px 82px}
+    .learning-lead{max-width:720px;color:#a9b8cb;font-size:14px;line-height:1.8}
+    .learning-progress{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin:26px 0 30px;padding:18px 20px;background:#101b2d;border:1px solid #2b4059;border-radius:8px}
+    .learning-progress strong{display:block;font:500 20px var(--display)}
+    .learning-progress small{display:block;color:#8ea4bd;font:9px var(--mono);letter-spacing:1px;margin-top:4px}
+    .learning-progress-track{grid-column:1/-1;height:7px;background:#263950;border-radius:8px;overflow:hidden}
+    .learning-progress-track span{display:block;height:100%;width:0;background:#43c8c7;transition:width .25s}
+    .module-stack{display:grid;gap:18px}
+    .module-card{padding:24px;background:#101b2d;border:1px solid #2b4059;border-radius:9px}
+    .module-head{display:grid;grid-template-columns:54px 1fr auto;gap:15px;align-items:start}
+    .module-index{width:48px;height:48px;display:grid;place-items:center;background:#17374c;border:1px solid #376681;border-radius:8px;color:#9be4f2;font:12px var(--mono)}
+    .module-card:nth-child(2) .module-index{background:#292748;border-color:#5b5184;color:#c9b9ff}
+    .module-card:nth-child(3) .module-index{background:#173a34;border-color:#376b5c;color:#9ce5c7}
+    .module-head h2{font:500 22px var(--display);margin:3px 0 6px}
+    .module-head p{margin:0;color:#9eafc4;font-size:12px;line-height:1.65}
+    .module-status{font:8px var(--mono);letter-spacing:1px;color:#91a5bc;border:1px solid #344b65;border-radius:20px;padding:7px 10px;white-space:nowrap}
+    .module-status.done{color:#8ce0c4;border-color:#397d69;background:#14352f}
+    .module-body{display:grid;grid-template-columns:1.1fr .9fr;gap:22px;margin:22px 0 0;padding-top:20px;border-top:1px solid #293e56}
+    .module-body h3{font:500 15px var(--display);margin:0 0 8px}
+    .module-body p,.module-body li{font-size:11px;line-height:1.75;color:#a7b7ca}
+    .module-body ul{padding-left:18px;margin:8px 0}
+    .exercise{padding:17px;background:#0d1929;border:1px solid #2b4059;border-radius:7px}
+    .exercise label{display:block;margin:10px 0;color:#c6d5e6;font-size:11px;line-height:1.5}
+    .exercise input[type=radio]{accent-color:#55cbdc;margin-right:8px}
+    .exercise textarea,.exercise select{width:100%;margin-top:5px;padding:10px;background:#14243a;border:1px solid #344b66;border-radius:5px;color:#e5f0fb;font:11px var(--body)}
+    .exercise textarea{min-height:68px;resize:vertical}
+    .exercise-feedback{min-height:34px;margin:10px 0;color:#a9c8d8;font-size:10px;line-height:1.6}
+    .prompt-output{margin-top:12px;padding:12px;background:#091522;border-left:2px solid #43c8c7;color:#bcd4e5;font:10px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+    .prompt-meter{height:6px;background:#293d55;border-radius:8px;overflow:hidden;margin:12px 0 7px}
+    .prompt-meter span{display:block;width:0;height:100%;background:#43c8c7;transition:width .2s}
+    .module-card .button{margin-top:7px}
+    .learning-bottom{margin-top:22px;padding:18px 20px;background:#122438;border:1px solid #2e526a;border-radius:8px;color:#a9bfd0;font-size:11px;line-height:1.7}
+    @media(max-width:760px){.learning-main{padding:38px 18px 62px}.module-body{grid-template-columns:1fr}.module-head{grid-template-columns:44px 1fr}.module-index{width:42px;height:42px}.module-status{grid-column:2;justify-self:start}.module-card{padding:18px}.learning-progress{grid-template-columns:1fr}.learning-progress-track{grid-column:1}}
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="index.html#home" aria-label="AI Academy home"><span class="brand-mark" aria-hidden="true">AI</span><span>AI <b>ACADEMY</b><small>EXPLORE. EXPERIMENT. UNDERSTAND.</small></span></a>
+    <nav class="main-nav" aria-label="Main navigation">
+      <a class="nav-link" href="index.html#home">Home</a>
+      <a class="nav-link active" href="learning.html" aria-current="page">Learning Modules</a>
+      <a class="nav-link" href="index.html#lab">AI Lab</a>
+      <a class="nav-link" href="index.html#city">AI City</a>
+      <a class="nav-link" href="index.html#challenges">Challenges</a>
+      <a class="nav-link" href="index.html#journey">My Journey</a>
+      <a class="nav-link" href="references.html">Reference Page</a>
+    </nav>
+  </header>
+
+  <main class="learning-main">
+    <div class="page-heading">
+      <div class="eyebrow">THE LEARNING ACADEMY / THREE CORE MODULES</div>
+      <h1>Learn AI by <span class="accent-text">doing.</span></h1>
+      <p class="learning-lead">Build a foundation, practice useful techniques, and make responsible decisions. Each module includes a short lesson and an activity that checks understanding instead of rewarding random clicks.</p>
+    </div>
+
+    <section class="learning-progress" aria-label="Module completion">
+      <div><strong id="module-progress-label">0 of 3 modules complete</strong><small>YOUR LEARNING PROGRESS</small></div>
+      <div><strong id="module-xp">0 XP</strong><small>EXPERIENCE EARNED</small></div>
+      <div class="learning-progress-track" role="progressbar" aria-label="Modules completed" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span id="module-progress-fill"></span></div>
+    </section>
+
+    <div class="module-stack">
+      <article class="module-card" id="module-fundamentals">
+        <div class="module-head">
+          <span class="module-index">01</span>
+          <div><span class="mini-label">FOUNDATIONS / 6–8 MIN</span><h2>Understand the technology.</h2><p>AI systems use data and algorithms to recognize patterns, make predictions, or generate content. They can be useful without thinking or understanding like a person.</p></div>
+          <span class="module-status" id="status-fundamentals">NOT COMPLETE</span>
+        </div>
+        <div class="module-body">
+          <div><h3>What to know</h3><p>Machine learning is one approach to AI. During training, a model adjusts its internal settings based on examples. It then uses learned patterns to make predictions about new examples. Testing with data it has not seen helps reveal whether those patterns generalize.</p><ul><li>Training data shapes what a model can learn.</li><li>Unrepresentative examples can create unreliable results.</li><li>Generative AI creates new content from patterns learned during training.</li><li>Fluent answers are not proof that every claim is true.</li></ul><a class="text-link" href="index.html#explore">Open the full AI fundamentals lesson ↗</a></div>
+          <div class="exercise">
+            <span class="mini-label">KNOWLEDGE CHECK / 01</span>
+            <h3>Test your understanding</h3>
+            <p>Imagine a model trained almost entirely on bright, clear photos. What is a likely weakness?</p>
+            <label><input type="radio" name="fundamentals-check" value="a"> It may struggle with dark or blurry photos.</label>
+            <label><input type="radio" name="fundamentals-check" value="b"> It will understand every photo perfectly.</label>
+            <label><input type="radio" name="fundamentals-check" value="c"> It no longer needs testing.</label>
+            <p class="exercise-feedback" id="fundamentals-feedback" aria-live="polite">Choose an answer, then check it.</p>
+            <button class="button button-primary" type="button" id="check-fundamentals">Check answer · earn 20 XP</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="module-card" id="module-tools">
+        <div class="module-head">
+          <span class="module-index">02</span>
+          <div><span class="mini-label">PRACTICAL SKILLS / 8–10 MIN</span><h2>Use AI tools more effectively.</h2><p>Good prompting is a process: define the task, add context, identify the audience, choose a format, and state constraints. Then review and refine the result.</p></div>
+          <span class="module-status" id="status-tools">NOT COMPLETE</span>
+        </div>
+        <div class="module-body">
+          <div><h3>Build a useful prompt</h3><p>Specific instructions give an AI tool a clearer target. A prompt should explain the job, the situation, who the response is for, what the output should look like, and what limitations matter.</p><ul><li>Ask for one clear task with an action verb.</li><li>Include the information the tool needs—but no private data.</li><li>Choose a format that makes the answer easy to use.</li><li>Verify important facts and revise weak results.</li></ul><a class="text-link" href="index.html#lab">Explore Prompt Forge and the AI Lab ↗</a></div>
+          <div class="exercise">
+            <span class="mini-label">PROMPT WORKSHOP / LIVE QUALITY CHECK</span>
+            <h3>Make a prompt that is specific.</h3>
+            <label>Task<textarea id="prompt-task" placeholder="e.g. Compare three renewable energy sources for a science presentation"></textarea></label>
+            <label>Context<textarea id="prompt-context" placeholder="Explain the situation and what information the tool needs"></textarea></label>
+            <label>Audience<input id="prompt-audience" type="text" placeholder="e.g. Grade 10 science students"></label>
+            <label>Output format<select id="prompt-format"><option value="">Choose a format</option><option>Comparison table</option><option>Step-by-step guide</option><option>Short explanation</option><option>Presentation outline</option></select></label>
+            <label>Constraints<textarea id="prompt-constraints" placeholder="e.g. Use reliable sources, avoid jargon, keep it under 300 words"></textarea></label>
+            <div class="prompt-meter"><span id="prompt-score-fill"></span></div>
+            <p class="exercise-feedback" id="prompt-score-label" aria-live="polite">Prompt quality: 0 / 100. Complete each field with meaningful details.</p>
+            <pre class="prompt-output" id="prompt-preview">Your finished prompt will appear here.</pre>
+            <button class="button button-primary" type="button" id="complete-tools" disabled>Complete practical module · earn 25 XP</button>
+          </div>
+        </div>
+      </article>
+
+      <article class="module-card" id="module-ethics">
+        <div class="module-head">
+          <span class="module-index">03</span>
+          <div><span class="mini-label">RESPONSIBLE USE / 6–8 MIN</span><h2>Make responsible AI decisions.</h2><p>Effective AI use includes more than getting a useful answer. Think about fairness, privacy, transparency, accuracy, and human responsibility.</p></div>
+          <span class="module-status" id="status-ethics">NOT COMPLETE</span>
+        </div>
+        <div class="module-body">
+          <div><h3>Before you rely on an AI tool</h3><p>AI systems can reflect gaps or unfair patterns in their data. They can also produce inaccurate content or expose sensitive information if users share it carelessly. People remain responsible for checking results and considering who may be affected.</p><ul><li>Do not enter passwords, private records, or unnecessary personal information.</li><li>Check important claims against reliable sources.</li><li>Look for unequal performance across different groups.</li><li>Keep human review for important decisions.</li><li>Follow school, teacher, and tool-specific rules.</li></ul><a class="text-link" href="index.html#explore">Open the responsible AI lesson ↗</a></div>
+          <div class="exercise">
+            <span class="mini-label">ETHICS CASE / 01</span>
+            <h3>A school wants to use an AI study tool.</h3>
+            <p>The tool asks students to upload full academic records and promises to recommend a perfect study plan. What is the most responsible next step?</p>
+            <label><input type="radio" name="ethics-check" value="a"> Upload everything because more data is always better.</label>
+            <label><input type="radio" name="ethics-check" value="b"> Review what data is necessary, protect private information, test the tool, and keep human oversight.</label>
+            <label><input type="radio" name="ethics-check" value="c"> Trust the recommendation because the tool says it is perfect.</label>
+            <p class="exercise-feedback" id="ethics-feedback" aria-live="polite">Choose an answer, then check it.</p>
+            <button class="button button-primary" type="button" id="check-ethics">Check decision · earn 20 XP</button>
+          </div>
+        </div>
+      </article>
+    </div>
+
+    <div class="learning-bottom"><strong>How progress works:</strong> XP is awarded once for each completed module and is saved in this browser. The same progress is used by the AI Academy dashboard. A short or meaningless prompt will not pass the practical activity—quality matters more than filling boxes.</div>
+  </main>
+  <footer><a class="footer-brand" href="index.html#home">AI <b>ACADEMY</b></a><span>Explore. Experiment. Understand.</span><span>Designed for curious minds <span class="footer-star">✳</span></span></footer>
+</body>
+</html>
