@@ -518,3 +518,37 @@ button:disabled{cursor:not-allowed}
 .button-primary{background-color:#514bb8;color:#f5f7fa}
 .button-primary:hover{background-color:#5b55c9}
 .simulator-top small{color:#8ca7bf}
+
+
+/* Consistent dark controls and clear experiment workspaces. */
+.prompt-workshop-fields textarea,
+.prompt-workshop-fields input,
+.prompt-workshop-fields select,
+.prompt-demo-fields select,
+.exercise textarea,
+.exercise input:not([type="radio"]),
+.exercise select{
+  width:100%;max-width:100%;box-sizing:border-box;
+  padding:11px 12px;border:1px solid #38516c;border-radius:7px;
+  background:#0b1728;color:#e8f3ff;font:12px/1.5 var(--body);
+  color-scheme:dark;
+}
+.prompt-workshop-fields textarea:focus,
+.prompt-workshop-fields input:focus,
+.prompt-workshop-fields select:focus{border-color:#65cde0;outline:2px solid #65cde044}
+.prompt-workshop-fields textarea::placeholder,
+.prompt-workshop-fields input::placeholder{color:#8297ae}
+.prompt-live-preview{background:#101f33!important;border-color:#35516e!important;color:#e7f2ff}
+.prompt-live-preview pre{display:block;margin:12px 0;padding:16px;min-height:190px;border:1px solid #2e4a65;border-radius:8px;background:#091523;color:#d9ecfb}
+.prompt-live-preview small{color:#9bb1c7}
+.prompt-workshop-fields{background:#0c192b!important}
+.tuner-workspace{background:#0d1a2b;border:1px solid #2d4963;border-radius:12px}
+.tuner-layout{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:20px}
+.tuner-layout .playground-controls{grid-template-columns:1fr 1fr;margin:0}
+.tuner-layout .playground-controls label{background:#0b1727}
+.tuner-result{padding:22px;border:1px solid #31516b;border-radius:9px;background:#10243a}
+.tuner-result>strong{display:block;margin:14px 0 6px;color:#8ce8c8;font:600 34px var(--display)}
+.tuner-result>b{color:#c3d9e8;font:12px var(--mono)}
+.tuner-result p{color:#a9bfd2;font-size:12px;line-height:1.65}
+.tuner-note{margin-top:18px;padding:12px;border-left:2px solid #63cbd9;background:#0b1a2b;color:#92abc1;font-size:10px;line-height:1.6}
+@media(max-width:700px){.tuner-layout{grid-template-columns:1fr}.tuner-layout .playground-controls{grid-template-columns:1fr}}
