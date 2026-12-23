@@ -145,12 +145,13 @@
             <span class="mini-label">PROMPT REVIEW / SKILL CHECK</span>
             <h3>Which prompt gives the clearest direction?</h3>
             <p>Choose the strongest prompt for a student comparing two renewable energy sources.</p>
-            <label><input type="radio" name="prompt-review" value="weak"> "Tell me about energy."</label>
-            <label><input type="radio" name="prompt-review" value="better"> "Explain solar and wind energy."</label>
-            <label><input type="radio" name="prompt-review" value="strong"> "Compare solar and wind energy in a table for Grade 9. Include how each generates electricity, one advantage, one limitation, and two reliable sources to verify."</label>
+            <div class="prompt-review-options" id="prompt-review-options">
+              <label><input type="radio" name="prompt-review" value="better"> "Explain how solar and wind power generate electricity. Give one benefit and one drawback of each for Grade 9."</label>
+              <label><input type="radio" name="prompt-review" value="weak"> "Compare solar and wind power for Grade 9. Use a table covering cost, reliability, and environmental effects."</label>
+              <label><input type="radio" name="prompt-review" value="strong"> "Compare solar and wind energy in a table for Grade 9. Explain how each generates electricity, one benefit, one limitation, and list two sources to check."</label>
+            </div>
             <p class="exercise-feedback" id="prompt-review-feedback" aria-live="polite">Select an option, then check your reasoning.</p>
             <button class="button button-secondary" type="button" id="check-prompt-review">Check prompt quality</button>
-            <button class="button button-primary" type="button" id="complete-tools" disabled>Complete practical module · earn 25 XP</button>
           </div>
         </div>
       </article>
