@@ -144,7 +144,7 @@
       return;
     }
     const earned = completeModule("tools");
-    feedback.textContent = earned ? "Correct! 25 XP added automatically. You can answer again; XP is awarded only once." : "Correct! This module is already complete, so your 25 XP was awarded earlier.";
+    showExerciseResult(feedback, "correct", earned ? "Correct! +25 XP added to your progress automatically. You can try again, but XP is earned only once." : "Correct! This module is already complete, so its 25 XP has already been added.", answer);
     answer.checked = false;
   });
 
@@ -161,7 +161,7 @@
       return;
     }
     const earned = completeModule("ethics");
-    feedback.textContent = earned ? "Correct! 25 XP added automatically. You can answer again; XP is awarded only once." : "Correct! This module is already complete, so your 25 XP was awarded earlier.";
+    showExerciseResult(feedback, "correct", earned ? "Correct! +25 XP added to your progress automatically. You can try again, but XP is earned only once." : "Correct! This module is already complete, so its 25 XP has already been added.", answer);
     answer.checked = false;
   });
 
