@@ -384,6 +384,7 @@ document.querySelector("#reset-data").onclick=()=>{
   }
 };
 renderProgress();
+applyTheme();
 if(typeof cityUnlocks==="function")cityUnlocks();
 if(typeof renderMissions==="function")renderMissions();
 
