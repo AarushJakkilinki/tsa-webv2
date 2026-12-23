@@ -11,11 +11,13 @@ No build tools or server are required. Open `index.html` in a modern browser, or
 ## Current experience
 
 - **Home:** Academy introduction, learning paths, and local XP overview.
-- **Explore:** Three lessons covering AI fundamentals, practical prompting, and responsible AI.
+- **Learning Modules (`learning.html`):** Three focused learning sections with knowledge checks, a live prompt-quality workshop, and progress that syncs with the main dashboard.
+- **Explore:** Full-length lessons covering AI fundamentals, practical prompting, and responsible AI.
 - **AI Lab:** A rule-based fruit classifier, Prompt Forge, and a bias investigation.
 - **AI City:** Three introductory district challenges.
 - **My Journey:** Browser-local progress, achievements, activity history, and JSON export.
-- **About:** Project purpose and further-reading sources.
+- **Reference Page (`references.html`):** TSA challenge links, AI research sources, and the required submission-document checklist.
+- **About:** Project purpose and a link to the Reference Page.
 
 ## Technology
 
