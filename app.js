@@ -247,6 +247,10 @@ function normalizeProgress(data){
   clean.bestClassifier=Number.isFinite(data.bestClassifier)?Math.min(100000000,Math.max(0,data.bestClassifier)):0;
   clean.bestCityRun=Number.isFinite(data.bestCityRun)?Math.min(100000000,Math.max(0,data.bestCityRun)):0;
   clean.missions=safeRecord(data.missions,100);
+  const validThemes=["default","forest","sunset","ice","violet"];
+  clean.ownedThemes=Array.isArray(data.ownedThemes)?[...new Set(data.ownedThemes.filter(x=>validThemes.includes(x)))]:["default"];
+  if(!clean.ownedThemes.includes("default"))clean.ownedThemes.unshift("default");
+  clean.activeTheme=validThemes.includes(data.activeTheme)&&clean.ownedThemes.includes(data.activeTheme)?data.activeTheme:"default";
   clean.schemaVersion=progressSchemaVersion;
   return clean;
 }
@@ -291,7 +295,8 @@ function renderProgress(){
   const bar=document.querySelector("#xp-bar");if(bar)bar.style.width=(level.number===8?100:Math.min(100,(progress.xp-level.base)/(level.target-level.base)*100))+"%";
   set("#progress-count",done+" activities completed");set("#xp-next",progress.xp+" / "+level.target+" XP");
   set("#journey-xp",progress.xp+" XP");set("#journey-level",String(level.number).padStart(2,"0")+" · "+level.name);
-  set("#journey-next",level.number===8?"Top level achieved":(level.target-progress.xp)+" XP to "+level.next);set("#journey-done",done);\n  renderThemeStore();
+  set("#journey-next",level.number===8?"Top level achieved":(level.target-progress.xp)+" XP to "+level.next);set("#journey-done",done);
+  renderThemeStore();
   ["fundamentals","tools","ethics"].forEach(id=>{const node=document.querySelector("#status-"+id);if(node){node.textContent=progress.completed[id]?"COMPLETED":"NOT STARTED";node.classList.toggle("done",!!progress.completed[id])}});
   const badgesArea=document.querySelector("#badge-list");
   if(badgesArea)badgesArea.innerHTML=achievementCatalog.map(([name,desc,mark,key])=>{const earned=progress.badges.includes(name)||!!progress.completed[key];return '<div class="badge-item '+(earned?"earned":"locked")+'"><span class="badge-mark">'+mark+'</span><span><b>'+name+'</b><small>'+desc+'</small></span></div>'}).join("");
@@ -332,7 +337,8 @@ document.querySelectorAll(".theme-action").forEach(button=>button.addEventListen
  progress.activeTheme=item.id;saveProgress();applyTheme();renderThemeStore();
  showToast(item.id==="default"?"Academy Original applied.":item.name+" theme unlocked and applied!");
 }));
-\nfunction exportProgress(){
+
+function exportProgress(){
   const backup={application:"AI Academy",schemaVersion:progressSchemaVersion,exportedAt:new Date().toISOString(),progress};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),link=document.createElement("a");
