@@ -178,78 +178,56 @@ const missionDefinitions=[
 function missionDone(target){if(target==="city-first-three")return["city-data","city-prompt","city-ethics"].every(id=>progress.completed[id]);return!!progress.completed[target]}
 function renderMissions(){const area=document.querySelector("#mission-list");if(!area)return;area.innerHTML=missionDefinitions.map(m=>{const done=missionDone(m.target),claimed=!!progress.missions[m.id];return '<article class="mission-row '+(claimed?"claimed":"")+'"><div class="mission-mark">'+(claimed?"✓":"✦")+'</div><div><b>'+m.title+'</b><p>'+m.description+'</p><small>'+(claimed?"REWARD CLAIMED":done?"READY TO CLAIM":"IN PROGRESS")+'</small></div><button type="button" class="button '+(done&&!claimed?"button-primary":"button-outline")+'" data-mission="'+m.id+'" '+(!done||claimed?"disabled":"")+'>'+(claimed?"Claimed · "+m.reward+" XP":done?"Claim "+m.reward+" XP":"Locked")+'</button></article>'}).join("");document.querySelectorAll("[data-mission]").forEach(button=>button.onclick=()=>{const m=missionDefinitions.find(x=>x.id===button.dataset.mission);if(!m||!missionDone(m.target)||progress.missions[m.id])return;progress.missions[m.id]=true;award("mission-"+m.id,"Mission: "+m.title,m.reward);renderMissions()})}
 function runCityGame(){
-  const area=document.querySelector("#city-run-workspace");
-  const launch=document.querySelector("#start-city-run");
-  if(!area)return;
-  area.classList.remove("hidden");
-  if(launch){launch.textContent="City Run ready ✓";launch.disabled=true;}
-  area.innerHTML=`
-    <div class="arcade-shell city-run-v2">
-      <div class="arcade-heading">
-        <div><span class="mini-label">AI CITY RUN / THREE ANSWER GATES</span><h2>Choose the right route. Reach the core.</h2><p>Read the question above the track. Move your runner into the lane with the correct answer, then pass through that gate.</p></div>
-        <div class="arcade-best">PERSONAL BEST <b id="arcade-best">${progress.bestCityRun||0}</b></div>
-      </div>
-      <section class="run-knowledge run-question-board" aria-live="polite">
-        <div class="gate-question-top"><div><span class="mini-label" id="gate-kicker">GATE 01 / THREE ANSWER LANES</span><h3 id="gate-question">Loading the first checkpoint…</h3></div><span class="gate-count" id="gate-count">01 <small>OF 03</small></span></div>
-        <div class="run-knowledge-track" id="run-knowledge-track"><i class="current"></i><i></i><i></i></div>
-        <p class="run-knowledge-hint">← → or A / D to move · Space / Enter to pass through the selected gate</p>
-      </section>
-      <div class="arcade-hud"><span>GATES <b id="arcade-gates">0 / 3</b></span><span>ENERGY <b id="arcade-lives">♥ ♥ ♥</b></span><span>SCORE <b id="arcade-score">0</b></span><span>TIME <b id="arcade-time">45s</b></span></div>
-      <div class="city-run-stage"><canvas id="city-run-canvas" width="1000" height="560" aria-label="Three-lane AI City game. Move left or right to choose the answer gate. Press space or enter to enter it."></canvas>
-        <div class="city-run-stage-label"><span>YOUR RUNNER</span><span id="selected-lane-label">LANE 02 / SELECTED</span></div>
-      </div>
-      <div class="arcade-controls"><button type="button" id="arcade-left" aria-label="Move to left answer">← LEFT LANE</button><button type="button" id="arcade-choose">ENTER SELECTED GATE ↗</button><button type="button" id="arcade-right" aria-label="Move to right answer">RIGHT LANE →</button></div>
-      <div class="arcade-message" id="arcade-message" aria-live="polite">Pick a lane, then enter the gate. You have three chances to reach the AI Core.</div>
-      <div class="arcade-instructions">DESKTOP: ← → to change lanes, SPACE / ENTER to choose. MOBILE: use the three controls. Wrong gates cost one energy; you can retry the same question.</div>
-      <button type="button" class="button button-primary" id="arcade-start">Start City Run ↗</button>
-    </div>`;
-  area.scrollIntoView({behavior:"smooth",block:"start"});
-  const canvas=area.querySelector("#city-run-canvas");
-  const canvasWidth=Math.max(320,Math.floor(canvas.getBoundingClientRect().width));canvas.width=canvasWidth;canvas.height=Math.max(360,Math.round(canvasWidth*.56));
-  const ctx=canvas.getContext("2d");
-  const title=area.querySelector("#gate-question"),kicker=area.querySelector("#gate-kicker"),count=area.querySelector("#gate-count");
-  const track=area.querySelector("#run-knowledge-track"),livesEl=area.querySelector("#arcade-lives"),scoreEl=area.querySelector("#arcade-score"),gatesEl=area.querySelector("#arcade-gates"),timeEl=area.querySelector("#arcade-time"),message=area.querySelector("#arcade-message");
-  const startButton=area.querySelector("#arcade-start"),chooseButton=area.querySelector("#arcade-choose"),laneLabel=area.querySelector("#selected-lane-label");
-  const questions=[
-    {q:"What does a machine-learning model learn from its training examples?",a:["Patterns that help it make predictions","Human feelings and personal experiences","A guarantee that every answer is correct"],correct:0,why:"Models learn patterns from examples. They do not gain human experiences or perfect accuracy."},
-    {q:"Why test a model with examples it has never seen?",a:["To make training take longer","To see whether its patterns work on new data","To make the training score look higher"],correct:1,why:"Unseen test data helps reveal whether a model generalizes beyond memorized training examples."},
-    {q:"An AI tool gives a confident answer about a health topic. What should you do?",a:["Trust it because it sounds certain","Share it without checking","Verify it with reliable sources and a qualified person"],correct:2,why:"Fluent, confident output can still be wrong. Important claims need independent verification and human judgment."}
-  ];
-  let questionIndex=0,lane=1,lives=3,score=0,seconds=45,started=false,finished=false,lastTick=0,raf=0,cleaned=false,feedbackUntil=0;
-  const laneX=[205,500,795];
-  function hud(){livesEl.textContent="♥ ".repeat(lives).trim()||"—";scoreEl.textContent=score;gatesEl.textContent=questionIndex+" / 3";timeEl.textContent=Math.ceil(seconds)+"s";laneLabel.textContent="LANE 0"+(lane+1)+" / SELECTED";}
-  function question(){const q=questions[questionIndex];title.textContent=q.q;kicker.textContent="GATE 0"+(questionIndex+1)+" / CHOOSE THE CORRECT ANSWER";count.innerHTML="0"+(questionIndex+1)+' <small>OF 03</small>';track.innerHTML=questions.map((_,i)=>'<i class="'+(i<questionIndex?"passed":i===questionIndex?"current":"")+'"></i>').join("");message.textContent="Move into the lane containing the best answer, then enter that gate.";}
-  function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
-  function draw(){
-    const w=canvas.width,h=canvas.height;
-    const laneX=[w*.2,w*.5,w*.8],laneWidth=w*.27;
-    ctx.clearRect(0,0,w,h);ctx.fillStyle="#0b1c30";ctx.fillRect(0,0,w,h);
-    // City skyline and academy core.
-    const base=h*.48;
-    for(let i=0;i<12;i++){const bw=w*.045+(i%3)*w*.012,bh=h*(.17+((i*37)%100)/500),x=i*w/12,y=base-bh;ctx.fillStyle=i%2?"#142f47":"#183a52";ctx.fillRect(x,y,bw,bh);for(let yy=y+10;yy<base-5;yy+=18)for(let xx=x+6;xx<x+bw-4;xx+=13){ctx.fillStyle=(i+Math.floor(yy/18))%3?"#4f9aab":"#e8b96a";ctx.globalAlpha=.42;ctx.fillRect(xx,yy,5,6);ctx.globalAlpha=1;}}
-    ctx.fillStyle="#72dce0";ctx.font="bold "+Math.max(11,w*.015)+"px monospace";ctx.textAlign="center";ctx.fillText("AI CITY  /  CENTRAL CORE",w/2,h*.075);
-    const q=questions[questionIndex];
-    for(let i=0;i<3;i++){
-      const x=laneX[i],selected=i===lane,half=laneWidth/2,top=h*.3,cardTop=h*.49,cardBottom=h*.93;
-      ctx.fillStyle=selected?"#1b5264":"#132b40";ctx.fillRect(x-half,cardTop,laneWidth,cardBottom-cardTop);
-      ctx.strokeStyle=selected?"#70e5dc":"#42647c";ctx.lineWidth=selected?4:2;ctx.strokeRect(x-half,cardTop,laneWidth,cardBottom-cardTop);
-      ctx.strokeStyle=selected?"#7cf0dc":"#63849a";ctx.lineWidth=selected?7:5;ctx.beginPath();ctx.moveTo(x-half*.82,cardTop);ctx.lineTo(x-half*.82,top+h*.025);ctx.quadraticCurveTo(x-half*.82,top-h*.05,x-half*.55,top-h*.05);ctx.lineTo(x+half*.55,top-h*.05);ctx.quadraticCurveTo(x+half*.82,top-h*.05,x+half*.82,top+h*.025);ctx.lineTo(x+half*.82,cardTop);ctx.stroke();
-      ctx.fillStyle=selected?"#8af1e1":"#a9c0d2";ctx.font="bold "+Math.max(10,w*.014)+"px monospace";ctx.fillText("GATE 0"+(i+1),x,top-h*.085);
-      ctx.fillStyle=selected?"#e8ffff":"#d5e3ef";ctx.font="bold "+Math.max(10,w*.017)+"px Arial";
-      wrapText(ctx,String.fromCharCode(65+i)+". "+q.a[i],x-half*.43,cardTop+(cardBottom-cardTop)*.28,laneWidth*.86,Math.max(14,w*.026),5);
-      if(selected){ctx.fillStyle="#82e7dc";ctx.font="bold "+Math.max(8,w*.011)+"px monospace";ctx.fillText("SELECTED",x,cardBottom-12);}
-    }
-    // Moving perspective road marks and the student runner.
-    ctx.strokeStyle="#63849a";ctx.globalAlpha=.35;ctx.lineWidth=1;
-    for(let y=h*.55;y<h*.98;y+=Math.max(20,h*.075)){ctx.beginPath();ctx.moveTo(w*.04,y);ctx.lineTo(w*.96,y);ctx.stroke();}ctx.globalAlpha=1;
-    const px=laneX[lane],py=h*.79;
-    ctx.save();ctx.shadowColor="#65e8f4";ctx.shadowBlur=18;ctx.fillStyle="#6ce0ed";ctx.beginPath();ctx.arc(px,py-h*.075,Math.max(11,w*.017),0,Math.PI*2);ctx.fill();
-    rounded(px-w*.019,py-h*.05,w*.038,h*.09,10,"#42b7d1");ctx.shadowBlur=0;
-    ctx.fillStyle="#092237";ctx.beginPath();ctx.arc(px-w*.006,py-h*.08,2.5,0,Math.PI*2);ctx.arc(px+w*.006,py-h*.08,2.5,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle="#a7f7f4";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(px-w*.01,py+h*.035);ctx.lineTo(px-w*.018,py+h*.065);ctx.moveTo(px+w*.01,py+h*.035);ctx.lineTo(px+w*.018,py+h*.065);ctx.stroke();ctx.restore();
-    ctx.fillStyle="#d7e7f3";ctx.font="bold "+Math.max(8,w*.011)+"px monospace";ctx.fillText("MOVE TO THE ANSWER GATE",w/2,h*.975);
-  }
-  function wrapText(context,text,x,y,maxWidth,lineHeight,maxLines){const words=text.split(" ");let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(context.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);lines.slice(0,maxLines).forEach((item,index)=>context.fillText(item,x,y+index*lineHeight));}
+ const area=document.querySelector("#city-run-workspace"),launch=document.querySelector("#start-city-run");
+ if(!area)return;area.classList.remove("hidden");if(launch){launch.textContent="City Run ready ✓";launch.disabled=true;}
+ const questions=[
+  {q:"What does a machine-learning model learn from its training examples?",a:["Patterns that help it make predictions","Human feelings and personal experiences","A guarantee that every answer is correct"],correct:0,why:"Models learn patterns from examples. They do not gain human experiences or perfect accuracy."},
+  {q:"Why test a model with examples it has never seen?",a:["To make training take longer","To see whether its patterns work on new data","To make the training score look higher"],correct:1,why:"Unseen test data helps reveal whether a model generalizes beyond memorized training examples."},
+  {q:"An AI tool gives a confident answer about a health topic. What should you do?",a:["Trust it because it sounds certain","Share it without checking","Verify it with reliable sources and a qualified person"],correct:2,why:"Fluent, confident output can still be wrong. Important claims need independent verification and human judgment."}
+ ];
+ let step=0,lane=1,lives=3,score=0,seconds=75,started=false,finished=false,timer=null,locked=false;
+ area.innerHTML=`
+ <section class="cityrun-game" aria-label="AI City Run game">
+  <header class="cityrun-head"><div><span class="mini-label">AI CITY / CENTRAL TRANSIT</span><h2>Three questions. Three gates. One route to the core.</h2><p>Read the question, move your runner to the gate with the correct answer, and pass through it.</p></div><div class="cityrun-record">PERSONAL BEST <b>${progress.bestCityRun||0}</b></div></header>
+  <section class="cityrun-question" aria-live="polite"><div class="cityrun-question-meta"><span id="cr-kicker">CHECKPOINT 01 / 03</span><span id="cr-progress">● ○ ○</span></div><h3 id="cr-question">Get ready to enter AI City.</h3><p id="cr-subtitle">Choose the correct answer gate below.</p></section>
+  <div class="cityrun-hud"><span>ENERGY <b id="cr-lives">♥ ♥ ♥</b></span><span>GATES <b id="cr-gates">0 / 3</b></span><span>SCORE <b id="cr-score">0</b></span><span>TIME <b id="cr-time">75s</b></span></div>
+  <section class="cityrun-track"><div class="cityrun-skyline" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><b>AI CITY</b></div>
+   <div class="cityrun-gates" id="cr-gates-list"></div>
+   <div class="cityrun-runner-lane"><div class="cityrun-runner" id="cr-runner" aria-label="Your character"><span class="runner-shadow"></span><span class="runner-head"><i></i><i></i></span><span class="runner-body"></span><span class="runner-arm left"></span><span class="runner-arm right"></span><span class="runner-leg left"></span><span class="runner-leg right"></span></div></div>
+   <div class="cityrun-track-label">MOVE YOUR CHARACTER TO THE ANSWER</div>
+   <div class="cityrun-start-overlay visible" id="cr-overlay"><div class="cityrun-start-card"><span class="mini-label">READY, EXPLORER?</span><h3>Find the right gate.</h3><p>Use ← → or A / D to move. Press SPACE or ENTER to enter the selected gate. On a phone, use the arrow controls.</p><button type="button" class="button button-primary" id="cr-start">Start the run ↗</button></div></div>
+  </section>
+  <div class="cityrun-controls"><button type="button" id="cr-left" aria-label="Move left">←</button><button type="button" id="cr-enter">ENTER THIS GATE ↗</button><button type="button" id="cr-right" aria-label="Move right">→</button></div>
+  <p class="cityrun-feedback" id="cr-feedback" aria-live="polite">Your runner is waiting at the starting line.</p>
+ </section>`;
+ const $=id=>area.querySelector("#"+id),runner=$("cr-runner"),gateList=$("cr-gates-list"),overlay=$("cr-overlay"),feedback=$("cr-feedback");
+ function paint(){
+  $("cr-lives").textContent="♥ ".repeat(Math.max(0,lives)).trim()||"—";$("cr-gates").textContent=step+" / 3";$("cr-score").textContent=score;$("cr-time").textContent=Math.ceil(seconds)+"s";
+  $("cr-kicker").textContent="CHECKPOINT 0"+Math.min(step+1,3)+" / 03";$("cr-progress").textContent=[0,1,2].map(i=>i<step?"●":i===step?"◉":"○").join(" ");
+  runner.style.left=["16.66%","50%","83.33%"][lane];gateList.querySelectorAll(".cityrun-gate").forEach((gate,i)=>gate.classList.toggle("selected",i===lane));
+ }
+ function showQuestion(){
+  const q=questions[step];$("cr-question").textContent=q.q;$("cr-subtitle").textContent="Move to the gate that contains the best answer.";
+  gateList.innerHTML=q.a.map((answer,i)=>'<article class="cityrun-gate '+(i===lane?"selected":"")+'"><span class="gate-number">GATE 0'+(i+1)+'</span><b>'+String.fromCharCode(65+i)+'</b><p>'+answer+'</p><small>'+(i===lane?"YOUR POSITION":"MOVE HERE")+'</small></article>').join("");paint();
+ }
+ function finish(won){
+  finished=true;started=false;clearInterval(timer);overlay.classList.add("visible");
+  overlay.innerHTML='<div class="cityrun-start-card"><span class="mini-label">'+(won?"MISSION COMPLETE":"RUN ENDED")+'</span><h3>'+(won?"You reached the AI Core!":"The route needs another try.")+'</h3><p>'+(won?"All three gates cleared. You earned "+score+" points.":"You cleared "+step+" of 3 gates. Review the feedback and run it again.")+'</p><button type="button" class="button button-primary" id="cr-retry">Run again ↻</button></div>';
+  $("cr-retry").onclick=reset;if(won){progress.bestCityRun=Math.max(progress.bestCityRun||0,score);saveProgress();award("city-run","AI City Run completed",50);}feedback.textContent=won?"All three answers were correct. Excellent work!":"You ran out of time or energy. Try another route.";
+ }
+ function move(dir){if(!started||finished||locked)return;lane=Math.max(0,Math.min(2,lane+dir));paint();}
+ function enter(){
+  if(!started||finished||locked)return;const q=questions[step];
+  if(lane===q.correct){locked=true;score+=100;feedback.textContent="✓ Correct gate! "+q.why;runner.classList.add("celebrate");setTimeout(()=>{runner.classList.remove("celebrate");step++;if(step===3){finish(true);return;}lane=1;locked=false;showQuestion();feedback.textContent="Checkpoint cleared. New question ahead—choose your next gate.";},850);}
+  else{lives--;feedback.textContent="Not that gate. "+q.why+" Move to another answer and try again.";const gate=gateList.children[lane];gate.classList.add("wrong");setTimeout(()=>gate.classList.remove("wrong"),450);if(lives<=0){paint();finish(false);return;}}paint();
+ }
+ function start(){if(started)return;started=true;finished=false;overlay.classList.remove("visible");step=0;lane=1;lives=3;score=0;seconds=75;locked=false;showQuestion();feedback.textContent="Go! Move your character to the answer you believe is correct.";timer=setInterval(()=>{if(!started)return;seconds--;paint();if(seconds<=0)finish(false);},1000);}
+ function reset(){clearInterval(timer);started=false;finished=false;step=0;lane=1;lives=3;score=0;seconds=75;locked=false;overlay.classList.add("visible");overlay.innerHTML='<div class="cityrun-start-card"><span class="mini-label">READY, EXPLORER?</span><h3>Find the right gate.</h3><p>Use ← → or A / D to move. Press SPACE or ENTER to enter the selected gate. On a phone, use the arrow controls.</p><button type="button" class="button button-primary" id="cr-start">Start the run ↗</button></div>';$("cr-start").onclick=start;showQuestion();feedback.textContent="Your runner is waiting at the starting line.";}
+ const keydown=e=>{if(!area.isConnected)return;if(["ArrowLeft","ArrowRight","a","A","d","D"," ","Enter"].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft"||e.key==="a"||e.key==="A")move(-1);else if(e.key==="ArrowRight"||e.key==="d"||e.key==="D")move(1);else enter();}};
+ document.addEventListener("keydown",keydown);window.addEventListener("hashchange",()=>document.removeEventListener("keydown",keydown),{once:true});
+ $("cr-left").onclick=()=>move(-1);$("cr-right").onclick=()=>move(1);$("cr-enter").onclick=enter;$("cr-start").onclick=start;showQuestion();area.scrollIntoView({behavior:"smooth",block:"start"});
+}
+function wrapText(context,text,x,y,maxWidth,lineHeight,maxLines){const words=text.split(" ");let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(context.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);lines.slice(0,maxLines).forEach((item,index)=>context.fillText(item,x,y+index*lineHeight));}
   function move(direction){if(!started||finished)return;lane=Math.max(0,Math.min(2,lane+direction));hud();draw();}
   function enterGate(){
     if(!started||finished)return;
