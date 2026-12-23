@@ -16,6 +16,24 @@
     .learning-progress small{display:block;color:#8ea4bd;font:9px var(--mono);letter-spacing:1px;margin-top:4px}
     .learning-progress-track{grid-column:1/-1;height:7px;background:#263950;border-radius:8px;overflow:hidden}
     .learning-progress-track progress{display:block;width:100%;height:7px;border:0;border-radius:8px;overflow:hidden;background:#263950;appearance:none}.learning-progress-track progress::-webkit-progress-bar{background:#263950}.learning-progress-track progress::-webkit-progress-value{background:#43c8c7;transition:width .25s}.learning-progress-track progress::-moz-progress-bar{background:#43c8c7}
+    .learning-bays{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:24px 0 30px}
+    .learning-bay{position:relative;display:flex;flex-direction:column;min-height:190px;padding:19px 20px;background:#101f31;border:1px solid #36516b;border-radius:9px;text-decoration:none;overflow:hidden;transition:transform .2s,border-color .2s,background .2s}
+    .learning-bay:hover{transform:translateY(-4px);border-color:#72d7dd;background:#142b40}
+    .bay-orbit{position:absolute;right:16px;top:10px;width:70px;height:70px;border:1px solid #315b70;border-radius:50%;display:grid;place-items:center;color:#8adce4;font:12px var(--mono)}
+    .bay-orbit:after{content:"";position:absolute;inset:9px;border:1px dashed #47778a;border-radius:50%}
+    .bay-label{font:9px var(--mono);letter-spacing:1.2px;color:#8db2c8}
+    .learning-bay>b{font:500 21px var(--display);margin-top:26px;color:#eef7fc}
+    .learning-bay small{color:#9db3c7;font-size:11px;margin-top:7px}
+    .bay-enter{margin-top:auto;padding-top:20px;color:#83ded9;font:9px var(--mono);letter-spacing:1.3px}
+    .bay-practical .bay-orbit{border-color:#66578d;color:#c6b8f5}.bay-ethics .bay-orbit{border-color:#39735f;color:#9ce5c7}
+    .training-demo{margin-top:18px;padding:16px;background:#0b1929;border:1px solid #35516a;border-radius:8px}
+    .training-demo-head>b{display:block;font:500 16px var(--display);margin:7px 0}
+    .training-demo-head p{margin:0 0 13px}
+    .coverage-control{display:flex!important;justify-content:space-between;align-items:center;margin:10px 0 5px!important}
+    .coverage-control strong{color:#85e3da;font:11px var(--mono)}
+    #coverage-slider{width:100%;accent-color:#55cbdc}
+    .coverage-scale{display:flex;justify-content:space-between;gap:10px;color:#7894ab;font:8px var(--mono)}
+    .training-output{min-height:44px;padding:10px 12px;background:#142a3e;border-left:2px solid #5dd1cb;border-radius:4px;color:#c4dbe8!important}
     .module-stack{display:grid;gap:18px}
     .module-card{padding:24px;background:#101b2d;border:1px solid #2b4059;border-radius:9px}
     .module-head{display:grid;grid-template-columns:54px 1fr auto;gap:15px;align-items:start}
@@ -41,7 +59,7 @@
     .prompt-meter span{display:block;width:0;height:100%;background:#43c8c7;transition:width .2s}
     .module-card .button{margin-top:7px}
     .learning-bottom{margin-top:22px;padding:18px 20px;background:#122438;border:1px solid #2e526a;border-radius:8px;color:#a9bfd0;font-size:11px;line-height:1.7}
-    @media(max-width:760px){.learning-main{padding:38px 18px 62px}.module-body{grid-template-columns:1fr}.module-head{grid-template-columns:44px 1fr}.module-index{width:42px;height:42px}.module-status{grid-column:2;justify-self:start}.module-card{padding:18px}.learning-progress{grid-template-columns:1fr}.learning-progress-track{grid-column:1}}
+    @media(max-width:760px){.learning-bays{grid-template-columns:1fr}.learning-bay{min-height:150px}.learning-main{padding:38px 18px 62px}.module-body{grid-template-columns:1fr}.module-head{grid-template-columns:44px 1fr}.module-index{width:42px;height:42px}.module-status{grid-column:2;justify-self:start}.module-card{padding:18px}.learning-progress{grid-template-columns:1fr}.learning-progress-track{grid-column:1}}
   </style>
 </head>
 <body>
@@ -74,6 +92,12 @@
       <div class="learning-progress-track"><progress id="module-progress-fill" max="3" value="0">0 of 3 modules</progress></div>
     </section>
 
+    <nav class="learning-bays" aria-label="Choose a learning bay">
+      <a class="learning-bay bay-foundation" href="#module-fundamentals"><span class="bay-orbit">01</span><span class="bay-label">BAY 01 / FOUNDATIONS</span><b>How AI learns</b><small>Patterns · training data · testing</small><span class="bay-enter">ENTER BAY ↘</span></a>
+      <a class="learning-bay bay-practical" href="#module-tools"><span class="bay-orbit">02</span><span class="bay-label">BAY 02 / PRACTICAL SKILLS</span><b>Build better prompts</b><small>Context · instructions · iteration</small><span class="bay-enter">ENTER BAY ↘</span></a>
+      <a class="learning-bay bay-ethics" href="#module-ethics"><span class="bay-orbit">03</span><span class="bay-label">BAY 03 / RESPONSIBLE AI</span><b>Make thoughtful choices</b><small>Fairness · privacy · accuracy</small><span class="bay-enter">ENTER BAY ↘</span></a>
+    </nav>
+
     <div class="module-stack">
       <article class="module-card" id="module-fundamentals">
         <div class="module-head">
@@ -82,7 +106,15 @@
           <span class="module-status" id="status-fundamentals">NOT COMPLETE</span>
         </div>
         <div class="module-body">
-          <div><h3>What to know</h3><p>Machine learning is one approach to AI. During training, a model adjusts its internal settings based on examples. It then uses learned patterns to make predictions about new examples. Testing with data it has not seen helps reveal whether those patterns generalize.</p><ul><li>Training data shapes what a model can learn.</li><li>Unrepresentative examples can create unreliable results.</li><li>Generative AI creates new content from patterns learned during training.</li><li>Fluent answers are not proof that every claim is true.</li></ul><p class="module-tip">Try the training-versus-testing activity here, then use the knowledge check to confirm what you learned.</p></div>
+          <div><h3>What to know</h3><p>Machine learning is one approach to AI. During training, a model adjusts its internal settings based on examples. It then uses learned patterns to make predictions about new examples. Testing with data it has not seen helps reveal whether those patterns generalize.</p><ul><li>Training data shapes what a model can learn.</li><li>Unrepresentative examples can create unreliable results.</li><li>Generative AI creates new content from patterns learned during training.</li><li>Fluent answers are not proof that every claim is true.</li></ul><p class="module-tip">Try the training-versus-testing activity here, then use the knowledge check to confirm what you learned.</p>
+            <section class="training-demo" aria-label="Training data simulator">
+              <div class="training-demo-head"><span class="mini-label">INTERACTIVE MODEL / TRAINING ROOM</span><b>Change the examples.</b><p>A model trained only on bright, clear photos may struggle with new conditions. Adjust how representative its examples are, then test it.</p></div>
+              <label class="coverage-control" for="coverage-slider">Training example variety <strong id="coverage-value">35%</strong></label>
+              <input id="coverage-slider" type="range" min="0" max="100" step="5" value="35">
+              <div class="coverage-scale"><span>Mostly similar photos</span><span>More varied photos</span></div>
+              <button class="button button-outline" type="button" id="test-photo-button">Test a new photo ↗</button>
+              <p class="training-output" id="coverage-output" aria-live="polite">The model has mostly seen one kind of photo. Try a new example to see why variety matters.</p>
+            </section></div>
           <div class="exercise">
             <span class="mini-label">KNOWLEDGE CHECK / 01</span>
             <h3>Test your understanding</h3>
