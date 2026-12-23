@@ -91,7 +91,7 @@ function openForge(){
   const specificity=/\b(who|what|when|where|why|how|include|compare|explain|calculate|create|list|analy[sz]e|evaluate|describe)\b/i.test(task)?10:0;
   const score=Math.min(100,points.reduce((a,b)=>a+b,0)+specificity);
   const parts=values.map((v,i)=>v?labels[i]+": "+v:"").filter(Boolean);
-  document.querySelector("#forge-preview").textContent=parts.length?parts.join("\n\n"):"Your prompt will appear here as you build it.";
+  document.querySelector("#forge-preview").textContent=parts.length?parts.join(" · "):"Your prompt will appear here as you build it.";
   document.querySelector("#forge-score").textContent=score;
   document.querySelector("#quality-fill").style.width=score+"%";
   document.querySelector("#quality-label").textContent=score>=85?"Excellent prompt":score>=70?"Strong prompt":score>=45?"Getting clearer":"Needs more detail";
@@ -599,7 +599,7 @@ function openPromptWorkshop(area){
  const update=()=>{
   const t=task.value.trim(),c=context.value.trim(),k=constraints.value.trim();
   const score=(t.length>=25?25:t.length>=10?16:t?6:0)+(c.length>=35?20:c.length>=12?12:c?4:0)+15+15+(k.length>=25?15:k.length>=8?9:k?3:0)+(/\b(explain|create|compare|analy[sz]e|design|summari[sz]e|evaluate|list|build|write)\b/i.test(t)?10:0);
-  preview.textContent=[t?"Task: "+t:"",c?"Context: "+c:"","Audience: "+area.querySelector("#city-prompt-audience").value,"Format: "+area.querySelector("#city-prompt-format").value,k?"Constraints: "+k:""].filter(Boolean).join("\n\n")||"Your prompt will appear here as you build it.";
+  preview.textContent=[t?"Task: "+t:"",c?"Context: "+c:"","Audience: "+area.querySelector("#city-prompt-audience").value,"Format: "+area.querySelector("#city-prompt-format").value,k?"Constraints: "+k:""].filter(Boolean).join("  |  ")||"Your prompt will appear here as you build it.";
   area.querySelector("#city-prompt-score").textContent=score;area.querySelector("#city-prompt-meter").style.width=score+"%";
   area.querySelector("#city-prompt-feedback").textContent=score>=85?"Excellent structure. Verify the final answer before relying on it.":score>=70?"Strong prompt. You have enough detail to complete the mission.":t.length<10?"Start with a clear action and goal.":c.length<12?"Add relevant context and what you already know.":k.length<8?"Add a constraint or define what a good answer should include.":"Add more specific details to the task and context.";
   done.disabled=score<70;area.querySelector("#prompt-ready-status").textContent=score>=70?"Prompt quality target reached. Ready to complete.":"Current score: "+score+" / 100 · reach 70 to pass.";
