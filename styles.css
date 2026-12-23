@@ -500,3 +500,15 @@ button:disabled{cursor:not-allowed}
 .document-status ul{margin:14px 0 16px;padding-left:22px;color:#a5b5c9;font-size:12px;line-height:1.8}
 .gate-clear-note{padding:14px 16px;border:1px solid #3c9d84;border-radius:7px;background:#102d2c;color:#9de8d4;font-weight:700}
 @media(max-width:650px){.skip-link{left:10px;top:8px}.reference-item{grid-template-columns:1fr}.reference-item>a{justify-self:start}.gate-question-top{align-items:flex-start}}
+
+
+/* Tablet navigation: keep the full menu reachable without squeezing the header. */
+@media (min-width:651px) and (max-width:850px){
+  .topbar{position:sticky;top:0;gap:14px;padding:0 22px}
+  .main-nav{display:none;position:absolute;top:72px;left:0;right:0;padding:10px 24px 18px;background:#0c1728;border-bottom:1px solid var(--line);flex-direction:column;align-items:stretch;gap:0;max-height:calc(100vh - 72px);overflow-y:auto}
+  .main-nav.open{display:flex}
+  .nav-link{padding:12px 0}
+  .nav-link.active:after{display:none}
+  .top-level{display:none}
+  .menu-toggle{display:block}
+}
