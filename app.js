@@ -273,7 +273,7 @@ function runCityGame(){
   let questionAnswered = false;
   let started = false;
   let lane = 1;
-  let lives = 3;
+  let lives = 5;
   let chips = 0;
   let score = 0;
   let seconds = 30;
@@ -455,7 +455,7 @@ function runCityGame(){
       ? "All three gates cleared. You reached the skyline!"
       : "Run over. Try again and beat your best score.";
     if (won) award("city-run", "City Run completed", 50);
-    startButton.hidden = false;
+    startButton.hidden = false;\n    startButton.classList.remove("hidden");
     startButton.disabled = false;
     startButton.textContent = "Run Again ↻";
     area.querySelector("#arcade-start").focus();
@@ -469,12 +469,12 @@ function runCityGame(){
     spawnTimer += delta;
     hitFlash = Math.max(0, hitFlash - delta);
 
-    if (spawnTimer > 1.15) {
+    if (spawnTimer > 1.25) {
       spawnTimer = 0;
       items.push({
         lane: Math.floor(Math.random() * 3),
         y: -30,
-        type: Math.random() < 0.72 ? "chip" : "barrier"
+        type: Math.random() < 0.84 ? "chip" : "barrier"
       });
     }
 
@@ -546,7 +546,7 @@ function runCityGame(){
     if (started) return;
     started = true;
     lane = 1;
-    lives = 3;
+    lives = 5;
     chips = 0;
     score = 0;
     seconds = 30;
@@ -556,7 +556,7 @@ function runCityGame(){
     hitFlash = 0;
     runStartedAt = performance.now();
     lastFrame = runStartedAt;
-    startButton.hidden = true;
+    startButton.hidden = true;\n    startButton.classList.add("hidden");
     message.textContent = "Run started. Switch lanes to collect chips and jump over barriers.";
     updateHud();
     paint(lastFrame);
