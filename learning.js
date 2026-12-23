@@ -14,7 +14,8 @@
         xp: Number.isFinite(value.xp) && value.xp >= 0 ? value.xp : 0,
         completed: value.completed && typeof value.completed === "object" ? value.completed : {},
         history: Array.isArray(value.history) ? value.history : [],
-        badges: Array.isArray(value.badges) ? value.badges : []
+        badges: Array.isArray(value.badges) ? value.badges : [],
+        activeTheme: ["default", "forest", "sunset", "ice", "violet"].includes(value.activeTheme) ? value.activeTheme : "default"
       };
     } catch {
       return { xp: 0, completed: {}, history: [], badges: [] };
