@@ -837,3 +837,33 @@ body[data-theme] input:focus-visible,body[data-theme] textarea:focus-visible {
   outline:2px solid var(--cyan);outline-offset:3px
 }
 .challenge-workspace {margin-top:20px}
+
+
+/* Center dropdown controls consistently in experiment and lesson layouts. */
+.playground-controls label,.prompt-demo-fields label,.test-controls label,
+.forge-fields label,.trainer-grid label {
+  justify-items:center;
+  text-align:center;
+}
+.playground-controls select,.prompt-demo-fields select,
+.test-controls select,.forge-fields select,.example-row select {
+  display:block;
+  width:100%;
+  max-width:420px;
+  min-width:0;
+  margin:0 auto;
+  justify-self:center;
+  text-align:center;
+  text-align-last:center;
+  box-sizing:border-box;
+}
+.prompt-demo-fields {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:16px;
+  align-items:center;
+}
+.prompt-demo-fields label {display:grid;gap:8px;min-width:0}
+@media(max-width:620px){
+  .prompt-demo-fields {grid-template-columns:1fr}
+}
