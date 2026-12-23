@@ -933,6 +933,29 @@ function openDistrict(id){
 }
 
 
+/* Experiment 02: adjust a model's decision settings in its own workspace. */
+function openModelTuner(){
+ const area=document.querySelector("#lab-workspace");if(!area)return;
+ area.classList.remove("hidden");
+ let color=100,shape=70,neighbors=3;
+ const examples=[{color:"red",shape:"round",type:"apple"},{color:"green",shape:"round",type:"apple"},{color:"red",shape:"oval",type:"apple"},{color:"orange",shape:"round",type:"orange"},{color:"orange",shape:"oval",type:"orange"}];
+ area.innerHTML='<div class="model-playground tuner-workspace"><div class="district-run-head"><div><span class="mini-label">EXPERIMENT 02 / MODEL BEHAVIOR</span><h2>What does the model pay attention to?</h2><p>Change how much color and shape matter, choose how many nearby examples vote, and test a new fruit. Watch the prediction update.</p></div><div class="district-run-score"><b id="tuner-prediction">APPLE</b><small>MODEL PREDICTION</small></div></div><div class="tuner-layout"><div class="playground-controls"><label>Color importance <strong id="tuner-color-value">100%</strong><input id="tuner-color-weight" type="range" min="0" max="100" value="100" step="10"></label><label>Shape importance <strong id="tuner-shape-value">70%</strong><input id="tuner-shape-weight" type="range" min="0" max="100" value="70" step="10"></label><label>Neighbors voting <strong id="tuner-neighbors-value">3</strong><input id="tuner-neighbors" type="range" min="1" max="5" value="3"></label><label>Test fruit color<select id="tuner-color"><option value="red">Red</option><option value="green">Green</option><option value="orange">Orange</option></select></label><label>Test fruit shape<select id="tuner-shape"><option value="round">Round</option><option value="oval">Oval</option></select></label></div><div class="tuner-result"><span class="mini-label">LIVE MODEL OUTPUT</span><strong id="tuner-prediction-copy">APPLE</strong><b id="tuner-votes">3 apple · 0 orange</b><p id="tuner-explanation">Change a setting to see how the model responds.</p><div class="tuner-note">This is a small nearest-neighbor simulation using the examples shown—not a real fruit-recognition system.</div></div></div></div>';
+ const colorInput=area.querySelector("#tuner-color-weight"),shapeInput=area.querySelector("#tuner-shape-weight"),neighborInput=area.querySelector("#tuner-neighbors");
+ const update=()=>{
+  const fruit={color:area.querySelector("#tuner-color").value,shape:area.querySelector("#tuner-shape").value};
+  const ranked=examples.map(item=>({...item,distance:(item.color===fruit.color?0:color/100)+(item.shape===fruit.shape?0:shape/100)})).sort((a,b)=>a.distance-b.distance).slice(0,neighbors);
+  const votes={apple:0,orange:0};ranked.forEach(item=>votes[item.type]++);
+  const prediction=votes.apple===votes.orange?ranked[0].type:votes.apple>votes.orange?"apple":"orange";
+  area.querySelector("#tuner-prediction").textContent=prediction.toUpperCase();area.querySelector("#tuner-prediction-copy").textContent=prediction.toUpperCase();
+  area.querySelector("#tuner-votes").textContent=votes.apple+" apple · "+votes.orange+" orange";
+  area.querySelector("#tuner-explanation").textContent="The "+neighbors+" closest examples voted using color weight "+color+"% and shape weight "+shape+"%.";
+  area.querySelector("#tuner-color-value").textContent=color+"%";area.querySelector("#tuner-shape-value").textContent=shape+"%";area.querySelector("#tuner-neighbors-value").textContent=neighbors;
+ };
+ colorInput.oninput=()=>{color=+colorInput.value;update()};shapeInput.oninput=()=>{shape=+shapeInput.value;update()};neighborInput.oninput=()=>{neighbors=+neighborInput.value;update()};
+ ["#tuner-color","#tuner-shape"].forEach(id=>area.querySelector(id).onchange=update);
+ update();area.scrollIntoView({behavior:"smooth",block:"start"});
+}
+
 /* Data Detective: inspect dataset quality before trusting a model. */
 if(!achievementCatalog.some(item=>item[0]==="Data Detective")){
   achievementCatalog.push(["Data Detective","Complete a training-data quality audit","▦","data-detective"]);
