@@ -96,37 +96,33 @@
     const audience = document.getElementById("prompt-audience").value.trim();
     const format = document.getElementById("prompt-format").value;
     const constraints = document.getElementById("prompt-constraints").value.trim();
-    const meaningful = value => value.split(/\s+/).filter(word => word.length > 1).length;
+    const meaningful = value => value.split(/\\s+/).filter(word => word.length > 1).length;
+    const actionVerbs = ["create", "compare", "explain", "summarize", "design", "analyze", "plan", "generate", "write", "evaluate", "outline", "identify", "develop", "build", "classify", "recommend", "research", "draft", "organize", "calculate", "teach", "review", "solve", "describe", "prepare"];
+    const hasAction = actionVerbs.some(verb => new RegExp("\\b" + verb + "\\b", "i").test(task));
     const checks = [
-      meaningful(task) >= 6,
-      meaningful(context) >= 7,
-      meaningful(audience) >= 2,
-      Boolean(format),
-      meaningful(constraints) >= 5
+      { points: 25, passed: meaningful(task) >= 6, tip: "Make the task specific and describe the job in at least six meaningful words." },
+      { points: 20, passed: meaningful(context) >= 7, tip: "Add context so the tool understands the situation and relevant details." },
+      { points: 15, passed: meaningful(audience) >= 2, tip: "Name the intended reader or user." },
+      { points: 15, passed: Boolean(format), tip: "Choose a clear output format." },
+      { points: 15, passed: meaningful(constraints) >= 5, tip: "Add useful limits, requirements, or quality checks." },
+      { points: 10, passed: hasAction, tip: "Use a clear action verb such as compare, explain, design, or analyze." }
     ];
-    const score = checks.filter(Boolean).length * 20;
-    const suggestions = [
-      "Describe a specific action and subject in the task.",
-      "Explain the situation and what information is relevant.",
-      "Name the intended reader or user.",
-      "Choose a clear output structure.",
-      "Add useful limits, requirements, or quality checks."
-    ];
-    const feedback = suggestions.filter((_, index) => !checks[index]);
+    const score = checks.reduce((total, check) => total + (check.passed ? check.points : 0), 0);
+    const feedback = checks.filter(check => !check.passed).map(check => check.tip);
     const prompt = [
       "TASK: " + (task || "Not provided"),
       "CONTEXT: " + (context || "Not provided"),
       "AUDIENCE: " + (audience || "Not provided"),
       "FORMAT: " + (format || "Not selected"),
       "CONSTRAINTS: " + (constraints || "Not provided")
-    ].join("\n\n");
+    ].join("\\n\\n");
     document.getElementById("prompt-preview").textContent = prompt;
     document.getElementById("prompt-score-fill").style.width = score + "%";
     document.getElementById("prompt-score-label").textContent =
       "Prompt quality: " + score + " / 100. " +
       (feedback.length ? "Improve: " + feedback.join(" ") : "Strong structure. Review the prompt before using it.");
     const button = document.getElementById("complete-tools");
-    button.disabled = score < 80 || !!progress.completed.tools;
+    button.disabled = score < 70 || !!progress.completed.tools;
     return score;
   };
   promptFields.forEach(id => {
