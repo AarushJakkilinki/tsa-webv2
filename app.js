@@ -221,7 +221,7 @@ function runCityGame(){
   function draw(){
     const w=canvas.width,h=canvas.height;
     ctx.clearRect(0,0,w,h);
-    const sky=ctx.createLinearGradient(0,0,0,h);sky.addColorStop(0,"#102b43");sky.addColorStop(.56,"#0b1c30");sky.addColorStop(1,"#071321");ctx.fillStyle=sky;ctx.fillRect(0,0,w,h);
+    ctx.fillStyle="#0b1c30";ctx.fillRect(0,0,w,h);
     // Skyline and illuminated academy core.
     for(let i=0;i<12;i++){const bw=42+(i%3)*15,bh=95+(i*37)%130,x=i*86-5,y=255-bh;ctx.fillStyle=i%2?"#142f47":"#183a52";ctx.fillRect(x,y,bw,bh);for(let yy=y+15;yy<245;yy+=22)for(let xx=x+9;xx<x+bw-5;xx+=17){ctx.fillStyle=(i+Math.floor(yy/22))%3?"#4f9aab":"#e8b96a";ctx.globalAlpha=.42;ctx.fillRect(xx,yy,6,8);ctx.globalAlpha=1;}}
     ctx.fillStyle="#72dce0";ctx.font="bold 15px monospace";ctx.textAlign="center";ctx.fillText("AI CITY  /  CENTRAL CORE",500,45);
