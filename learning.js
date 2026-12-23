@@ -149,6 +149,24 @@
     completeModule("ethics");
   });
 
+  const coverageSlider = document.getElementById("coverage-slider");
+  const coverageValue = document.getElementById("coverage-value");
+  const coverageOutput = document.getElementById("coverage-output");
+  const testPhotoButton = document.getElementById("test-photo-button");
+  function updateCoverage() {
+    if (!coverageSlider || !coverageValue) return;
+    coverageValue.textContent = coverageSlider.value + "%";
+    if (coverageOutput) coverageOutput.textContent = "Training variety set to " + coverageSlider.value + "%. Test a new photo to inspect the model's behavior.";
+  }
+  coverageSlider?.addEventListener("input", updateCoverage);
+  testPhotoButton?.addEventListener("click", () => {
+    const coverage = Number(coverageSlider?.value || 0);
+    if (!coverageOutput) return;
+    coverageOutput.textContent = coverage >= 70
+      ? "The model handles this unfamiliar photo more reliably in this simplified demonstration because its training examples included more varied conditions. Real systems still need careful testing."
+      : "The model struggles with this unfamiliar photo. Its training examples were too similar, so it did not see enough variation to recognize the new conditions.";
+  });
+  updateCoverage();
   renderProgress();
   promptScore();
 })();
