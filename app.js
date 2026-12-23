@@ -215,7 +215,7 @@ function runCityGame(){
         <span>DATA CHIPS <b id="arcade-chips">0</b></span>
         <span>ENERGY <b id="arcade-lives">♥ ♥ ♥</b></span>
         <span>SCORE <b id="arcade-score">0</b></span>
-        <span>TIME <b id="arcade-time">45s</b></span>
+        <span>TIME <b id="arcade-time">30s</b></span>
       </div>
       <canvas id="city-run-canvas" width="900" height="480" aria-label="City Run game. Use the left and right arrow keys to switch lanes and the up arrow or space bar to jump."></canvas>
       <div class="arcade-controls">
@@ -223,7 +223,7 @@ function runCityGame(){
         <button type="button" id="arcade-jump">JUMP ↑</button>
         <button type="button" id="arcade-right" aria-label="Move right">RIGHT →</button>
       </div>
-      <p class="arcade-instructions">KEYBOARD: ← → to steer · SPACE / ↑ to jump · MOBILE: use the controls. Clear all three gates and survive the 45-second route.</p>
+      <p class="arcade-instructions">KEYBOARD: ← → to steer · SPACE / ↑ to jump · MOBILE: use the controls. Clear all three gates and survive the 30-second route.</p>
       <div class="arcade-message" id="arcade-message" aria-live="polite">Pass all three knowledge gates to unlock the run.</div>
       <button type="button" class="button button-primary" id="arcade-start" disabled>Complete the three gates first</button>
     </div>`;
@@ -276,7 +276,7 @@ function runCityGame(){
   let lives = 3;
   let chips = 0;
   let score = 0;
-  let seconds = 45;
+  let seconds = 30;
   let lastFrame = 0;
   let spawnTimer = 0;
   let items = [];
@@ -427,7 +427,7 @@ function runCityGame(){
     ctx.fillStyle = "#d5e7f5";
     ctx.font = "12px monospace";
     ctx.textAlign = "left";
-    ctx.fillText("CITY RUN / 45 SECOND SPRINT", 24, 28);
+    ctx.fillText("CITY RUN / 30 SECOND SPRINT", 24, 28);
   }
 
   function finishRun(won) {
@@ -455,16 +455,16 @@ function runCityGame(){
     spawnTimer += delta;
     hitFlash = Math.max(0, hitFlash - delta);
 
-    if (spawnTimer > 0.9) {
+    if (spawnTimer > 1.15) {
       spawnTimer = 0;
       items.push({
         lane: Math.floor(Math.random() * 3),
         y: -30,
-        type: Math.random() < 0.68 ? "chip" : "barrier"
+        type: Math.random() < 0.72 ? "chip" : "barrier"
       });
     }
 
-    const speed = 220 + Math.min(120, (45 - seconds) * 2);
+    const speed = 175 + Math.min(65, (30 - seconds) * 2);
     items.forEach(item => { item.y += speed * delta; });
     items = items.filter(item => {
       if (item.y > 365 && item.y < 435 && item.lane === lane) {
@@ -481,7 +481,7 @@ function runCityGame(){
       return item.y < 520;
     });
 
-    score = Math.max(score, Math.floor((45 - seconds) * 2) + chips * 25);
+    score = Math.max(score, Math.floor((30 - seconds) * 2) + chips * 25);
     updateHud();
     paint(timestamp);
 
@@ -535,7 +535,7 @@ function runCityGame(){
     lives = 3;
     chips = 0;
     score = 0;
-    seconds = 45;
+    seconds = 30;
     spawnTimer = 0;
     items = [];
     jumpUntil = 0;
