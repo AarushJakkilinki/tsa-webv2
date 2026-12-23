@@ -432,40 +432,89 @@ if(typeof cityUnlocks==="function")cityUnlocks();
 if(typeof renderMissions==="function")renderMissions();
 
 
-/* Ambient neural-network particles for the home-page hero. */
+/* Interactive neural network: pointer movement gently pulls nearby nodes and bends their connections. */
 (function drawNeuralParticles(){
   const canvas=document.querySelector("#neural-particles");
   if(!canvas)return;
   const context=canvas.getContext("2d");
   if(!context)return;
   const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  let width=0,height=0,points=[],frame=0;
+  const hero=canvas.parentElement;
+  let width=0,height=0,points=[],frame=0,raf=0;
+  const pointer={x:0,y:0,targetX:0,targetY:0,active:false};
+  const makePoints=()=>{
+    const count=Math.max(115,Math.min(190,Math.round(width*height/1650)));
+    points=Array.from({length:count},()=>{
+      const z=Math.random()*2-1,angle=Math.random()*Math.PI*2;
+      const ring=Math.sqrt(1-z*z);
+      return {x:Math.cos(angle)*ring,y:z,z:Math.sin(angle)*ring,phase:Math.random()*Math.PI*2,size:Math.random()*1.25+.55};
+    });
+  };
   const resize=()=>{
-    const bounds=canvas.getBoundingClientRect();
-    const ratio=Math.min(window.devicePixelRatio||1,1.7);
+    const bounds=hero.getBoundingClientRect(),ratio=Math.min(window.devicePixelRatio||1,1.8);
     width=bounds.width;height=bounds.height;
     canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
     context.setTransform(ratio,0,0,ratio,0,0);
-    const count=Math.max(34,Math.min(78,Math.round(width*height/7200)));
-    points=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.6+.5,phase:Math.random()*Math.PI*2}));
+    makePoints();draw();
   };
   const draw=()=>{
     context.clearRect(0,0,width,height);
-    points.forEach((p,i)=>{
-      if(!reduceMotion){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>width)p.vx*=-1;if(p.y<0||p.y>height)p.vy*=-1;}
-      const pulse=.45+Math.sin(frame*.018+p.phase)*.22;
-      for(let j=i+1;j<points.length;j++){
-        const q=points[j],dx=p.x-q.x,dy=p.y-q.y,distance=Math.hypot(dx,dy);
-        if(distance<112){context.strokeStyle="rgba(92,190,239,"+((1-distance/112)*.2)+")";context.lineWidth=.7;context.beginPath();context.moveTo(p.x,p.y);context.lineTo(q.x,q.y);context.stroke();}
+    pointer.x+=(pointer.targetX-pointer.x)*.075;
+    pointer.y+=(pointer.targetY-pointer.y)*.075;
+    const radius=Math.min(width,height)*.43;
+    const rotation=reduceMotion?0:frame*.0018;
+    const tilt=reduceMotion?0:Math.sin(frame*.0011)*.12;
+    const projected=points.map(p=>{
+      const x=p.x*Math.cos(rotation)-p.z*Math.sin(rotation);
+      const z=p.x*Math.sin(rotation)+p.z*Math.cos(rotation);
+      const y=p.y*Math.cos(tilt)-z*Math.sin(tilt);
+      const depth=p.y*Math.sin(tilt)+z*Math.cos(tilt);
+      let sx=width/2+x*radius,sy=height/2+y*radius;
+      const dx=sx-pointer.x,dy=sy-pointer.y,d=Math.hypot(dx,dy);
+      if(pointer.active&&d<radius*.82){
+        const influence=(1-d/(radius*.82));
+        const pull=influence*influence*42;
+        sx-=dx/(d||1)*pull;sy-=dy/(d||1)*pull;
       }
-      context.fillStyle="rgba(159,231,255,"+pulse+")";
-      context.shadowBlur=10;context.shadowColor="#52c8ff";context.beginPath();context.arc(p.x,p.y,p.r,0,Math.PI*2);context.fill();context.shadowBlur=0;
+      return {x:sx,y:sy,depth,scale:.72+(depth+1)*.28,size:p.size};
     });
+    const maxDistance=Math.max(72,Math.min(112,width*.19));
+    for(let i=0;i<projected.length;i++){
+      const p=projected[i];
+      for(let j=i+1;j<projected.length;j++){
+        const q=projected[j],dx=p.x-q.x,dy=p.y-q.y,d=Math.hypot(dx,dy);
+        if(d<maxDistance){
+          const opacity=(1-d/maxDistance)*(.13+Math.max(0,p.depth+q.depth)*.065);
+          context.strokeStyle="rgba(105,205,239,"+opacity+")";
+          context.lineWidth=.65;context.beginPath();context.moveTo(p.x,p.y);context.lineTo(q.x,q.y);context.stroke();
+        }
+      }
+    }
+    projected.forEach((p,i)=>{
+      const pulse=.72+Math.sin(frame*.025+points[i].phase)*.2;
+      const r=p.size*p.scale*(pointer.active&&Math.hypot(p.x-pointer.x,p.y-pointer.y)<85?1.65:1);
+      context.beginPath();context.fillStyle="rgba(174,239,255,"+(pulse*(.58+Math.max(0,p.depth)*.2))+")";
+      context.shadowBlur=10+Math.max(0,p.depth)*8;context.shadowColor="#64d9f5";
+      context.arc(p.x,p.y,r,0,Math.PI*2);context.fill();
+    });
+    context.shadowBlur=0;
+    if(pointer.active){
+      const glow=context.createRadialGradient(pointer.x,pointer.y,0,pointer.x,pointer.y,90);
+      glow.addColorStop(0,"rgba(84,207,242,.12)");glow.addColorStop(1,"rgba(84,207,242,0)");
+      context.fillStyle=glow;context.beginPath();context.arc(pointer.x,pointer.y,90,0,Math.PI*2);context.fill();
+    }
     frame++;
-    if(!reduceMotion)requestAnimationFrame(draw);
+    if(!reduceMotion)raf=requestAnimationFrame(draw);
   };
-  resize();draw();
-  window.addEventListener("resize",resize,{passive:true});
+  hero.addEventListener("pointermove",event=>{
+    if(event.pointerType==="touch")return;
+    const bounds=hero.getBoundingClientRect();
+    pointer.targetX=event.clientX-bounds.left;pointer.targetY=event.clientY-bounds.top;pointer.active=true;
+    if(reduceMotion)draw();
+  });
+  hero.addEventListener("pointerleave",()=>{pointer.active=false;if(reduceMotion)draw()});
+  if("ResizeObserver" in window){new ResizeObserver(resize).observe(hero)}else window.addEventListener("resize",resize,{passive:true});
+  resize();
 })();
 
 /* Keep the illustrated map and district cards in sync with progression. */
