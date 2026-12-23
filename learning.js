@@ -2,9 +2,9 @@
   "use strict";
   const STORAGE_KEY = "ai-academy-progress-v1";
   const MODULES = {
-    fundamentals: { label: "AI Fundamentals module", xp: 20 },
+    fundamentals: { label: "AI Fundamentals module", xp: 25 },
     tools: { label: "Practical AI tools module", xp: 25 },
-    ethics: { label: "Responsible AI module", xp: 20 }
+    ethics: { label: "Responsible AI module", xp: 25 }
   };
 
   function readProgress() {
