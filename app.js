@@ -470,25 +470,17 @@ if(typeof renderMissions==="function")renderMissions();
 
 /* Keep the illustrated map and district cards in sync with progression. */
 function cityUnlocks(){
-  const lessons=["fundamentals","tools","ethics"].every(id=>!!progress.completed[id]);
-  const firstDistricts=["city-data","city-prompt","city-ethics"].every(id=>!!progress.completed[id]);
-  const towerDone=!!progress.completed["city-tower"];
-  const unlocked={data:true,prompt:true,ethics:true,tower:lessons,central:firstDistricts&&towerDone};
-  const done={data:!!progress.completed["city-data"],prompt:!!progress.completed["city-prompt"],ethics:!!progress.completed["city-ethics"],tower:towerDone,central:!!progress.completed["city-central"]};
-  const labels={data:"Data District",prompt:"Prompt Plaza",ethics:"Ethics Avenue",tower:"Neural Tower",central:"Academy Central"};
-  Object.keys(unlocked).forEach(id=>{
+  const done={data:!!progress.completed["city-data"],prompt:!!progress.completed["city-prompt"],ethics:!!progress.completed["city-ethics"],tower:!!progress.completed["city-tower"],central:!!progress.completed["city-central"]};
+  const available={data:true,prompt:true,ethics:true,tower:true,central:true};
+  Object.keys(available).forEach(id=>{
     document.querySelectorAll('[data-district="'+id+'"]').forEach(button=>{
-      button.disabled=!unlocked[id];
-      button.classList.toggle("locked",!unlocked[id]);
-      button.classList.toggle("completed",done[id]);
-      const status=button.querySelector("em");
-      if(status)status.textContent=done[id]?"CLEARED ✓":unlocked[id]?"ENTER ↗":"LOCKED";
+      button.disabled=false;button.classList.remove("locked");button.classList.toggle("completed",done[id]);
+      const status=button.querySelector("em");if(status)status.textContent=done[id]?"CLEARED ✓":"ENTER ↗";
     });
   });
-  const tower=document.querySelector("#district-tower");
-  const central=document.querySelector("#district-central");
-  if(tower){tower.classList.toggle("locked",!lessons);tower.classList.toggle("completed",towerDone);tower.querySelector(".district-id").textContent=lessons?"DISTRICT 04":"DISTRICT 04 · LOCKED";const b=tower.querySelector(".district-open");b.disabled=!lessons;b.textContent=towerDone?"Replay tower challenge":lessons?"Enter district ↗":"Complete all lessons first";}
-  if(central){const open=firstDistricts&&towerDone;central.classList.toggle("locked",!open);central.classList.toggle("completed",done.central);central.querySelector(".district-id").textContent=open?"DISTRICT 05":"DISTRICT 05 · LOCKED";const b=central.querySelector(".district-open");b.disabled=!open;b.textContent=done.central?"Replay graduation challenge":open?"Enter district ↗":"Clear three districts and the Tower";}
+  const tower=document.querySelector("#district-tower"),central=document.querySelector("#district-central");
+  if(tower){tower.classList.remove("locked");tower.classList.toggle("completed",done.tower);tower.querySelector(".district-id").textContent=done.tower?"DISTRICT 04 / CLEARED":"DISTRICT 04 / OPEN";const b=tower.querySelector(".district-open");b.disabled=false;b.textContent=done.tower?"Replay challenge":"Enter challenge ↗";}
+  if(central){central.classList.remove("locked");central.classList.toggle("completed",done.central);central.querySelector(".district-id").textContent=done.central?"DISTRICT 05 / CLEARED":"DISTRICT 05 / OPEN";const b=central.querySelector(".district-open");b.disabled=false;b.textContent=done.central?"Replay final review":"Enter final review ↗";}
   ["data","prompt","ethics"].forEach(id=>{const card=document.querySelector('#city .district-card [data-district="'+id+'"]')?.closest(".district-card");if(card)card.classList.toggle("completed",done[id]);});
   const count=document.querySelector("#city-cleared-count");if(count)count.textContent=Object.values(done).filter(Boolean).length+" / 5";
 }
@@ -675,14 +667,37 @@ function openEthicsWorkshop(area){
  done.onclick=()=>{award("city-ethics","Ethics Avenue completed",20);done.disabled=true;done.textContent="Ethics review complete ✓";area.querySelector("#ethics-ready-status").textContent="Review complete. Continue monitoring the tool after launch.";};
  update();area.scrollIntoView({behavior:"smooth",block:"start"});
 }
-function openNeuralWorkshop(area){
+function openModelReliabilityWorkshop(area){
  area.classList.remove("hidden");
- area.innerHTML='<div class="district-run-head"><div><span class="mini-label">NEURAL TOWER / NETWORK STUDIO</span><h2>Tune a tiny neural network.</h2><p>Change the strength of two input connections and the activation threshold. Watch how a simple neuron combines signals and makes a decision.</p></div></div><div class="neural-workshop-grid"><div class="neural-diagram"><div class="neural-input"><span>Signal A</span><b>0.80</b></div><div class="neural-input"><span>Signal B</span><b>0.40</b></div><div class="neural-node" id="neuron-node">Σ</div><div class="neural-output"><span id="neuron-output-label">WAITING</span><b id="neuron-output-value">—</b></div></div><div class="neural-controls"><label>Connection A <input id="weight-a" type="range" min="-100" max="100" value="60"><output id="weight-a-value">0.60</output></label><label>Connection B <input id="weight-b" type="range" min="-100" max="100" value="30"><output id="weight-b-value">0.30</output></label><label>Activation threshold <input id="neuron-threshold" type="range" min="-100" max="100" value="35"><output id="neuron-threshold-value">0.35</output></label><div class="neural-result"><span class="mini-label">COMBINED SIGNAL</span><strong id="neuron-sum">0.60</strong><p id="neuron-explain">The neuron activates when its combined signal reaches the threshold.</p></div></div></div><div class="neural-workshop-actions"><span id="neural-validation" aria-live="polite">Adjust at least one connection or threshold, then validate.</span><button type="button" class="button button-primary" id="validate-neural" disabled>Validate this network ↗</button></div>';
- const a=area.querySelector("#weight-a"),b=area.querySelector("#weight-b"),threshold=area.querySelector("#neuron-threshold"),validate=area.querySelector("#validate-neural");let changed=false;
- const update=()=>{const sum=.8*(+a.value/100)+.4*(+b.value/100),t=+threshold.value/100,on=sum>=t;area.querySelector("#weight-a-value").textContent=(+a.value/100).toFixed(2);area.querySelector("#weight-b-value").textContent=(+b.value/100).toFixed(2);area.querySelector("#neuron-threshold-value").textContent=t.toFixed(2);area.querySelector("#neuron-sum").textContent=sum.toFixed(2);area.querySelector("#neuron-node").classList.toggle("active",on);area.querySelector("#neuron-output-label").textContent=on?"ACTIVATED":"INACTIVE";area.querySelector("#neuron-output-value").textContent=on?"1":"0";area.querySelector("#neuron-explain").textContent="Combined signal "+sum.toFixed(2)+(on?" meets":" does not meet")+" the threshold "+t.toFixed(2)+".";};
- [a,b,threshold].forEach(el=>el.addEventListener("input",()=>{changed=true;validate.disabled=false;update()}));
- validate.onclick=()=>{if(!changed)return;award("city-tower","Neural Tower completed",25);validate.disabled=true;validate.textContent="Network validated ✓";area.querySelector("#neural-validation").textContent="Validation complete. Your network is ready for the final launch review.";};
- update();area.scrollIntoView({behavior:"smooth",block:"start"});
+ const cases=[
+  {title:"The sunny-day camera",story:"A parking camera was tested using hundreds of bright daytime photos. After launch, it struggles to read plates at night and in heavy rain.",question:"What should the team do before trusting the camera in more places?",choices:["Test it with varied lighting and weather, then report how it performs in each condition","Add more bright daytime photos because that is where it already works","Use its daytime score as proof it works at night"],correct:0,why:"A system should be tested in the conditions where people will actually use it. A strong score in one setting does not prove it works everywhere."},
+  {title:"The memorizing model",story:"A study app answers almost every question in its practice set correctly, but makes many mistakes on new questions about the same topic.",question:"What is the most likely explanation?",choices:["It has learned a useful rule that always works","It may have memorized familiar examples instead of learning a pattern that transfers","The new questions should be removed from the test"],correct:1,why:"A model that memorizes practice examples may perform poorly on new ones. Testing with unseen examples checks whether it learned a pattern that generalizes."},
+  {title:"The repeated test photos",story:"A team reports 98% accuracy. Later, they discover that some photos in the test set were also included in the examples used for training.",question:"Why does this make the score less trustworthy?",choices:["The test may be too easy because the model has already seen some of the answers","The test set contains too many different examples","The model should be judged only by its training score"],correct:0,why:"A fair test uses examples the model did not train on. Repeated examples can make performance look better than it really is."},
+  {title:"The uneven results",story:"A voice tool works well for most speakers but often misunderstands people with certain accents.",question:"What should the team check next?",choices:["Only the overall accuracy number","Whether the tool can respond faster","How well it works for different speakers, and whether more representative examples are needed"],correct:2,why:"An average score can hide groups who experience more errors. Teams should examine results across relevant users and improve the data and testing."}
+ ];
+ let step=0,score=0,answered=false;
+ const render=()=>{
+  const item=cases[step],options=item.choices.map((value,index)=>({value,index})).sort(()=>Math.random()-.5);
+  answered=false;
+  area.innerHTML='<div class="district-run-head"><div><span class="mini-label">MODEL CHECKPOINT / CASE '+(step+1)+' OF 4</span><h2>Does the model really work?</h2><p>Look at what happened, choose the strongest next step, and read why.</p></div><div class="district-run-score"><b>'+score+'</b><small>OF 4 CORRECT</small></div></div><div class="district-progress">'+cases.map((_,i)=>'<i class="'+(i<step?'passed':i===step?'current':'')+'"></i>').join('')+'</div><div class="district-question"><span class="mini-label">'+item.title.toUpperCase()+'</span><p>'+item.story+'</p><h3>'+item.question+'</h3><div class="answer-list">'+options.map((option,i)=>'<button type="button" class="answer-option" data-reliability-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+option.value+'</button>').join('')+'</div><div id="reliability-feedback" aria-live="polite"></div><button type="button" class="button button-primary hidden" id="reliability-next">'+(step===3?'View results':'Next case →')+'</button></div>';
+  area.querySelectorAll("[data-reliability-answer]").forEach(button=>button.onclick=()=>{
+   if(answered)return;answered=true;
+   const selected=options[Number(button.dataset.reliabilityAnswer)],correct=selected.index===item.correct;
+   if(correct)score++;
+   area.querySelectorAll("[data-reliability-answer]").forEach(option=>{option.disabled=true;if(options[Number(option.dataset.reliabilityAnswer)].index===item.correct)option.classList.add("correct");else if(option===button)option.classList.add("incorrect")});
+   area.querySelector("#reliability-feedback").innerHTML='<p class="feedback">'+(correct?'Good call. ':'Not quite. ')+item.why+'</p>';
+   area.querySelector("#reliability-next").classList.remove("hidden");
+  });
+  area.querySelector("#reliability-next").onclick=()=>{
+   if(step<3){step++;render();return;}
+   const passed=score>=3||!!progress.completed["city-tower"];
+   area.innerHTML='<span class="mini-label">MODEL CHECKPOINT / '+(passed?'PASSED':'TRY AGAIN')+'</span><h2>'+score+' out of 4 cases solved.</h2><p>'+(passed?'You checked how a model handles new examples, repeated data, and different people. You can replay this challenge whenever you like.':'You need 3 correct answers to pass. Read the explanations, then try the cases again.')+'</p><button type="button" class="button button-primary" id="reliability-replay">Try again</button><button type="button" class="button button-outline" id="reliability-return">Return to city map</button>';
+   if(passed)award("city-tower","Model Checkpoint completed",25);
+   area.querySelector("#reliability-replay").onclick=()=>{step=0;score=0;render()};
+   area.querySelector("#reliability-return").onclick=()=>{area.classList.add("hidden");document.querySelector(".city-map-shell").scrollIntoView({behavior:"smooth"})};
+  };
+ };
+ render();area.scrollIntoView({behavior:"smooth",block:"start"});
 }
 
 function openDistrict(id){
@@ -690,7 +705,7 @@ function openDistrict(id){
  if(id==="data"){openDataWorkshop();return;}
  if(id==="prompt"){openPromptWorkshop(document.querySelector("#city-challenge"));return;}
  if(id==="ethics"){openEthicsWorkshop(document.querySelector("#city-challenge"));return;}
- if(id==="tower"){openNeuralWorkshop(document.querySelector("#city-challenge"));return;}
+ if(id==="tower"){openModelReliabilityWorkshop(document.querySelector("#city-challenge"));return;}
  const campaign=cityCampaigns[id];if(!campaign)return;
  const area=document.querySelector("#city-challenge");area.classList.remove("hidden");
  let step=0,correctCount=0,locked=false;
