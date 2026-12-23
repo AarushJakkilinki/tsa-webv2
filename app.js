@@ -106,6 +106,8 @@ function openForge(){
 const menuButton=document.querySelector("#menu-toggle"),mainNav=document.querySelector("#main-nav");
 function closeNavigation(){mainNav.classList.remove("open");menuButton.setAttribute("aria-expanded","false");menuButton.setAttribute("aria-label","Open navigation")}
 document.querySelectorAll(".nav-link").forEach(link=>link.addEventListener("click",closeNavigation));
+document.querySelector("#start-assessment")?.addEventListener("click", startAssessment);
+document.querySelector("#start-city-run")?.addEventListener("click", runCityGame);
 menuButton.onclick=()=>{const opening=!mainNav.classList.contains("open");mainNav.classList.toggle("open",opening);menuButton.setAttribute("aria-expanded",String(opening));menuButton.setAttribute("aria-label",opening?"Close navigation":"Open navigation")};
 document.addEventListener("keydown",event=>{if(event.key==="Escape")closeNavigation()});
 window.addEventListener("hashchange",navigate);document.querySelectorAll(".lesson-start").forEach(button=>button.addEventListener("click",()=>openLesson(button.dataset.lesson)));document.querySelector("#back-explore").onclick=()=>location.hash="explore";document.querySelector("#open-trainer").onclick=openTrainer;document.querySelector("#open-forge").onclick=openForge;document.querySelector("#open-bias").onclick=openBias;document.querySelector("#open-neural").onclick=openNeural;// District buttons are bound once after all mission handlers are defined.
@@ -175,75 +177,379 @@ const missionDefinitions=[
 function missionDone(target){if(target==="city-first-three")return["city-data","city-prompt","city-ethics"].every(id=>progress.completed[id]);return!!progress.completed[target]}
 function renderMissions(){const area=document.querySelector("#mission-list");if(!area)return;area.innerHTML=missionDefinitions.map(m=>{const done=missionDone(m.target),claimed=!!progress.missions[m.id];return '<article class="mission-row '+(claimed?"claimed":"")+'"><div class="mission-mark">'+(claimed?"✓":"✦")+'</div><div><b>'+m.title+'</b><p>'+m.description+'</p><small>'+(claimed?"REWARD CLAIMED":done?"READY TO CLAIM":"IN PROGRESS")+'</small></div><button type="button" class="button '+(done&&!claimed?"button-primary":"button-outline")+'" data-mission="'+m.id+'" '+(!done||claimed?"disabled":"")+'>'+(claimed?"Claimed · "+m.reward+" XP":done?"Claim "+m.reward+" XP":"Locked")+'</button></article>'}).join("");document.querySelectorAll("[data-mission]").forEach(button=>button.onclick=()=>{const m=missionDefinitions.find(x=>x.id===button.dataset.mission);if(!m||!missionDone(m.target)||progress.missions[m.id])return;progress.missions[m.id]=true;award("mission-"+m.id,"Mission: "+m.title,m.reward);renderMissions()})}
 function runCityGame(){
- const area=document.querySelector("#city-run-workspace");
- area.classList.remove("hidden");
- area.innerHTML='<div class="arcade-shell"><div class="arcade-heading"><div><span class="mini-label">CITY RUN / THREE-GATE CHALLENGE</span><h2>Think fast. Move fast. Clear all three gates.</h2><p>Answer each AI challenge in the panel above the track. Then steer your runner through the open gate, collect data chips, and reach the finish.</p></div><div class="arcade-best">PERSONAL BEST <b id="arcade-best">'+(progress.bestCityRun||0)+'</b></div></div><section class="run-knowledge" id="run-knowledge"><div class="gate-question-top"><div><span class="mini-label" id="gate-kicker">GATE 01 / KNOWLEDGE CHECK</span><h3 id="gate-question">What does a machine-learning model learn from training data?</h3></div><span class="gate-count" id="gate-count">01 <small>OF 03</small></span></div><div class="run-knowledge-track" id="run-knowledge-track"><i class="current"></i><i></i><i></i></div><div class="gate-answers" id="run-knowledge-question"></div><p id="run-knowledge-feedback" aria-live="polite">Choose the best answer to open Gate 1.</p><button type="button" class="button button-primary" id="run-knowledge-next" disabled>Unlock gate →</button></section><div class="arcade-hud"><span>GATES <b id="arcade-gates">0 / 3</b></span><span>DATA CHIPS <b id="arcade-chips">0</b></span><span>ENERGY <b id="arcade-lives">♥ ♥ ♥</b></span><span>SCORE <b id="arcade-score">0</b></span></div><canvas id="city-run-canvas" width="900" height="480" aria-label="Three gate runner. Use left and right arrow keys to steer and space or up arrow to jump."></canvas><div class="arcade-controls"><button type="button" id="arcade-left" aria-label="Move left">← LEFT</button><button type="button" id="arcade-jump">JUMP ↑</button><button type="button" id="arcade-right" aria-label="Move right">RIGHT →</button></div><p class="arcade-instructions">KEYBOARD: ← → to steer · SPACE / ↑ to jump · MOBILE: use the controls. Clear all three gates to finish.</p><div class="arcade-message" id="arcade-message" aria-live="polite">Answer Gate 1 above to start your run.</div><button type="button" class="button button-primary" id="arcade-start" disabled>Answer the first gate ↑</button></div>';
- area.scrollIntoView({behavior:"smooth"});
- const canvas=area.querySelector("#city-run-canvas"),ctx=canvas.getContext("2d");
- const qTitle=area.querySelector("#gate-question"),qKicker=area.querySelector("#gate-kicker"),qCount=area.querySelector("#gate-count"),qOptions=area.querySelector("#run-knowledge-question"),qFeedback=area.querySelector("#run-knowledge-feedback"),qNext=area.querySelector("#run-knowledge-next"),track=area.querySelector("#run-knowledge-track");
- const timeEl=area.querySelector("#arcade-time"),chipsEl=area.querySelector("#arcade-chips"),livesEl=area.querySelector("#arcade-lives"),scoreEl=area.querySelector("#arcade-score"),gatesEl=area.querySelector("#arcade-gates"),message=area.querySelector("#arcade-message"),startButton=area.querySelector("#arcade-start");
- const gates=[
-  {q:"What does a machine-learning model learn from training data?",a:["Patterns that can help it make predictions","Human emotions and experiences","A guarantee that every answer is correct"],c:0,why:"Training helps a model find patterns. It does not make every prediction correct."},
-  {q:"Why keep a separate test dataset?",a:["To make training take longer","To check performance on unseen examples","To hide mistakes from users"],c:1,why:"A separate test set shows how well a model handles examples it has not trained on."},
-  {q:"What should you do before trusting an important AI claim?",a:["Trust it if it sounds confident","Share it immediately","Verify it with reliable sources"],c:2,why:"AI can sound confident and still be wrong. Verify important claims independently."}
- ];
- let gate=0,gateOpen=false,started=false,finished=false,answered=false,lane=1,lives=3,chips=0,score=0,seconds=0,last=0,items=[],spawn=0,raf=0,jumpUntil=0,hitFlash=0;
- const laneX=[300,450,600];
- const roundRect=(x,y,w,h,r,fill)=>{ctx.fillStyle=fill;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();};
- function renderGate(){
-  const q=gates[gate];answered=false;gateOpen=false;
-  qKicker.textContent="GATE 0"+(gate+1)+" / KNOWLEDGE CHECK";qCount.innerHTML="0"+(gate+1)+' <small>OF 03</small>';qTitle.textContent=q.q;
-  track.innerHTML=gates.map((_,i)=>'<i class="'+(i<gate?"passed":i===gate?"current":"")+'"></i>').join("");
-  qOptions.innerHTML=q.a.map((a,i)=>'<button type="button" class="answer-option" data-gate-answer="'+i+'">'+String.fromCharCode(65+i)+'. '+a+'</button>').join("");
-  qFeedback.textContent="Choose the best answer to open Gate "+(gate+1)+".";
-  qNext.disabled=true;qNext.textContent="Unlock gate →";
-  qOptions.querySelectorAll("button").forEach(btn=>btn.onclick=()=>{
-   if(answered)return;answered=true;const chosen=Number(btn.dataset.gateAnswer),correct=chosen===q.c;
-   qOptions.querySelectorAll("button").forEach((b,i)=>{b.disabled=true;if(i===q.c)b.classList.add("correct");else if(i===chosen)b.classList.add("incorrect")});
-   gateOpen=correct;qFeedback.textContent=(correct?"Gate unlocked. ":"Gate is still closed. ")+q.why;
-   qNext.disabled=false;qNext.textContent=correct?(gate===2?"Start final run →":"Enter Gate "+(gate+1)+" →"):"Try this gate again ↻";
+  const area = document.querySelector("#city-run-workspace");
+  const launchButton = document.querySelector("#start-city-run");
+  if (!area) return;
+
+  area.classList.remove("hidden");
+  if (launchButton) {
+    launchButton.textContent = "City Run opened ✓";
+    launchButton.disabled = true;
+  }
+
+  area.innerHTML = `
+    <div class="arcade-shell">
+      <div class="arcade-heading">
+        <div>
+          <span class="mini-label">CITY RUN / THREE-GATE CHALLENGE</span>
+          <h2>Think clearly. Move quickly. Reach the skyline.</h2>
+          <p>Answer the three AI checkpoints above the track. Then take control of the runner, switch lanes, avoid barriers, and collect data chips.</p>
+        </div>
+        <div class="arcade-best">PERSONAL BEST <b id="arcade-best">${progress.bestCityRun || 0}</b></div>
+      </div>
+
+      <section class="run-knowledge" id="run-knowledge" aria-labelledby="gate-question">
+        <div class="gate-question-top">
+          <div><span class="mini-label" id="gate-kicker">GATE 01 / KNOWLEDGE CHECK</span><h3 id="gate-question"></h3></div>
+          <span class="gate-count" id="gate-count">01 <small>OF 03</small></span>
+        </div>
+        <div class="run-knowledge-track" id="run-knowledge-track" aria-label="Three knowledge gates"><i class="current"></i><i></i><i></i></div>
+        <div class="gate-answers" id="run-knowledge-question"></div>
+        <p id="run-knowledge-feedback" aria-live="polite">Choose the best answer to unlock the first gate.</p>
+        <button type="button" class="button button-primary" id="run-knowledge-next" disabled>Check your answer</button>
+      </section>
+
+      <div class="arcade-hud">
+        <span>GATES <b id="arcade-gates">0 / 3</b></span>
+        <span>DATA CHIPS <b id="arcade-chips">0</b></span>
+        <span>ENERGY <b id="arcade-lives">♥ ♥ ♥</b></span>
+        <span>SCORE <b id="arcade-score">0</b></span>
+        <span>TIME <b id="arcade-time">45s</b></span>
+      </div>
+      <canvas id="city-run-canvas" width="900" height="480" aria-label="City Run game. Use the left and right arrow keys to switch lanes and the up arrow or space bar to jump."></canvas>
+      <div class="arcade-controls">
+        <button type="button" id="arcade-left" aria-label="Move left">← LEFT</button>
+        <button type="button" id="arcade-jump">JUMP ↑</button>
+        <button type="button" id="arcade-right" aria-label="Move right">RIGHT →</button>
+      </div>
+      <p class="arcade-instructions">KEYBOARD: ← → to steer · SPACE / ↑ to jump · MOBILE: use the controls. Clear all three gates and survive the 45-second route.</p>
+      <div class="arcade-message" id="arcade-message" aria-live="polite">Pass all three knowledge gates to unlock the run.</div>
+      <button type="button" class="button button-primary" id="arcade-start" disabled>Complete the three gates first</button>
+    </div>`;
+
+  area.scrollIntoView({ behavior: "smooth", block: "start" });
+
+  const canvas = area.querySelector("#city-run-canvas");
+  const ctx = canvas.getContext("2d");
+  const qTitle = area.querySelector("#gate-question");
+  const qKicker = area.querySelector("#gate-kicker");
+  const qCount = area.querySelector("#gate-count");
+  const qOptions = area.querySelector("#run-knowledge-question");
+  const qFeedback = area.querySelector("#run-knowledge-feedback");
+  const qNext = area.querySelector("#run-knowledge-next");
+  const track = area.querySelector("#run-knowledge-track");
+  const chipsEl = area.querySelector("#arcade-chips");
+  const livesEl = area.querySelector("#arcade-lives");
+  const scoreEl = area.querySelector("#arcade-score");
+  const gatesEl = area.querySelector("#arcade-gates");
+  const timeEl = area.querySelector("#arcade-time");
+  const message = area.querySelector("#arcade-message");
+  const startButton = area.querySelector("#arcade-start");
+
+  const gates = [
+    {
+      q: "What does a machine-learning model learn from training data?",
+      a: ["Patterns that can help it make predictions", "Human emotions and experiences", "A guarantee that every answer is correct"],
+      c: 0,
+      why: "Training helps a model find patterns. It does not make every prediction correct."
+    },
+    {
+      q: "Why keep a separate test dataset?",
+      a: ["To make training take longer", "To check performance on unseen examples", "To hide mistakes from users"],
+      c: 1,
+      why: "A separate test set shows how well a model handles examples it has not trained on."
+    },
+    {
+      q: "What should you do before trusting an important AI claim?",
+      a: ["Trust it if it sounds confident", "Share it immediately", "Verify it with reliable sources"],
+      c: 2,
+      why: "AI can sound confident and still be wrong. Verify important claims independently."
+    }
+  ];
+
+  let questionIndex = 0;
+  let gateAnswers = [false, false, false];
+  let questionAnswered = false;
+  let started = false;
+  let lane = 1;
+  let lives = 3;
+  let chips = 0;
+  let score = 0;
+  let seconds = 45;
+  let lastFrame = 0;
+  let spawnTimer = 0;
+  let items = [];
+  let animationFrame = 0;
+  let jumpUntil = 0;
+  let hitFlash = 0;
+  let cleanedUp = false;
+  const laneX = [300, 450, 600];
+
+  const drawRoundRect = (x, y, width, height, radius, fill) => {
+    ctx.fillStyle = fill;
+    ctx.beginPath();
+    ctx.roundRect(x, y, width, height, radius);
+    ctx.fill();
+  };
+
+  function updateHud() {
+    chipsEl.textContent = String(chips);
+    livesEl.textContent = "♥ ".repeat(lives).trim() || "—";
+    scoreEl.textContent = String(score);
+    gatesEl.textContent = gateAnswers.filter(Boolean).length + " / 3";
+    timeEl.textContent = Math.ceil(seconds) + "s";
+  }
+
+  function renderQuestion() {
+    const question = gates[questionIndex];
+    questionAnswered = false;
+    qKicker.textContent = "GATE 0" + (questionIndex + 1) + " / KNOWLEDGE CHECK";
+    qCount.innerHTML = "0" + (questionIndex + 1) + " <small>OF 03</small>";
+    qTitle.textContent = question.q;
+    track.innerHTML = gates.map((_, index) =>
+      '<i class="' + (gateAnswers[index] ? "passed" : index === questionIndex ? "current" : "") + '"></i>'
+    ).join("");
+    qOptions.innerHTML = question.a.map((answer, index) =>
+      '<button type="button" class="answer-option" data-gate-answer="' + index + '">' +
+      String.fromCharCode(65 + index) + ". " + answer + "</button>"
+    ).join("");
+    qFeedback.textContent = "Choose the best answer to unlock Gate " + (questionIndex + 1) + ".";
+    qNext.disabled = true;
+    qNext.textContent = "Check your answer";
+
+    qOptions.querySelectorAll("[data-gate-answer]").forEach(button => {
+      button.addEventListener("click", () => {
+        if (questionAnswered) return;
+        questionAnswered = true;
+        const chosen = Number(button.dataset.gateAnswer);
+        const correct = chosen === question.c;
+        qOptions.querySelectorAll("button").forEach((option, index) => {
+          option.disabled = true;
+          if (index === question.c) option.classList.add("correct");
+          else if (index === chosen) option.classList.add("incorrect");
+        });
+        if (correct) {
+          gateAnswers[questionIndex] = true;
+          qFeedback.textContent = "Gate unlocked. " + question.why;
+          qNext.textContent = questionIndex === 2 ? "Unlock the City Run →" : "Continue to Gate " + (questionIndex + 2) + " →";
+        } else {
+          qFeedback.textContent = "Not quite. " + question.why + " Try this gate again.";
+          qNext.textContent = "Retry Gate " + (questionIndex + 1) + " ↻";
+        }
+        qNext.disabled = false;
+      });
+    });
+  }
+
+  qNext.addEventListener("click", () => {
+    if (!questionAnswered) return;
+    if (!gateAnswers[questionIndex]) {
+      renderQuestion();
+      return;
+    }
+    if (questionIndex < 2) {
+      questionIndex += 1;
+      renderQuestion();
+      return;
+    }
+    qFeedback.textContent = "All three knowledge gates are clear. Now steer through the city and collect data chips.";
+    qOptions.innerHTML = '<div class="gate-clear-note">✓ All three knowledge gates cleared</div>';
+    qNext.hidden = true;
+    startButton.disabled = false;
+    startButton.textContent = "Start City Run ↗";
+    message.textContent = "Your runner is ready. Stay alert and avoid the barriers.";
   });
- }
- qNext.onclick=()=>{
-  if(!answered)return;
-  if(!gateOpen){renderGate();return;}
-  if(!started){started=true;startButton.disabled=false;startButton.textContent="Run Again ↻";message.textContent="Gate 1 is open. Steer through the three lanes and reach the next gate.";seconds=45;last=performance.now();startButton.hidden=true;raf=requestAnimationFrame(loop);return;}
-  if(gate<2){gate++;renderGate();message.textContent="Gate "+gate+" challenge is ready above. Answer it to open the next section.";return;}
-  finished=true;end(true);
- };
- function updateHud(){chipsEl.textContent=chips;livesEl.textContent="♥ ".repeat(lives).trim()||"—";scoreEl.textContent=score;gatesEl.textContent=gate+" / 3";}
- function paint(now){
-  ctx.fillStyle="#0b1728";ctx.fillRect(0,0,900,480);
-  ctx.fillStyle="#142b42";ctx.beginPath();ctx.moveTo(205,0);ctx.lineTo(695,0);ctx.lineTo(850,480);ctx.lineTo(50,480);ctx.closePath();ctx.fill();
-  ctx.strokeStyle="#496782";ctx.lineWidth=4;ctx.setLineDash([22,18]);ctx.beginPath();ctx.moveTo(368,0);ctx.lineTo(330,480);ctx.moveTo(532,0);ctx.lineTo(570,480);ctx.stroke();ctx.setLineDash([]);
-  for(let i=0;i<3;i++){const x=laneX[i];const open=gateOpen&&i===lane;ctx.fillStyle=open?"#4ed0a8":"#e6a46b";ctx.fillRect(x-43,70,12,150);ctx.fillRect(x+31,70,12,150);ctx.fillStyle=open?"#4ed0a8":"#e6a46b";ctx.fillRect(x-43,70,86,9);ctx.fillStyle="#dceaf7";ctx.font="bold 12px monospace";ctx.textAlign="center";ctx.fillText("GATE "+(i+1),x,55);}
-  items.forEach(item=>{const x=laneX[item.lane];if(item.type==="chip"){ctx.save();ctx.translate(x,item.y);ctx.rotate(now/400);ctx.fillStyle="#72e5c0";ctx.fillRect(-11,-11,22,22);ctx.restore();}else{roundRect(x-26,item.y-23,52,46,8,"#ff9e6c");}});
-  const jumping=now<jumpUntil,py=jumping?335:390;ctx.save();ctx.translate(laneX[lane],py);ctx.shadowColor="#67dfff";ctx.shadowBlur=16;roundRect(-21,-30,42,54,13,hitFlash>0?"#ff7485":"#68dfff");ctx.shadowBlur=0;ctx.fillStyle="#092238";ctx.beginPath();ctx.arc(-7,-9,3,0,Math.PI*2);ctx.arc(7,-9,3,0,Math.PI*2);ctx.fill();ctx.fillStyle="#d8f8ff";ctx.fillRect(-12,18,9,10);ctx.fillRect(4,18,9,10);ctx.restore();
-  ctx.fillStyle="#d5e7f5";ctx.font="12px monospace";ctx.textAlign="left";ctx.fillText("CITY RUN / GATE "+(gate+1)+" OF 3",24,28);
- }
- function end(won){
-  started=false;cancelAnimationFrame(raf);const best=Math.max(progress.bestCityRun||0,score);progress.bestCityRun=best;saveProgress();area.querySelector("#arcade-best").textContent=best;
-  message.textContent=won?"All three gates cleared. You reached the skyline!":"Run over. Try again and clear the route.";
-  if(won)award("city-run","City Run completed",50);startButton.hidden=false;startButton.disabled=false;startButton.textContent="Run Again ↻";
- }
- function loop(now){
-  if(!started)return;const dt=Math.min(.04,(now-last)/1000||0);last=now;seconds+=dt;spawn+=dt;hitFlash=Math.max(0,hitFlash-dt);
-  if(spawn>1){spawn=0;items.push({lane:Math.floor(Math.random()*3),y:-30,type:Math.random()<.65?"chip":"barrier"});}
-  const speed=220+Math.min(130,seconds*2);items.forEach(item=>item.y+=speed*dt);
-  items=items.filter(item=>{if(item.y>365&&item.y<435&&item.lane===lane){if(item.type==="chip"){chips++;score+=25;item.y=600;}else if(now>jumpUntil){lives--;hitFlash=.25;item.y=600;}}return item.y<520;});
-  score=Math.max(score,Math.floor(seconds*2)+chips*25);updateHud();paint(now);
-  if(lives<=0||seconds>75){started=false;end(false);return;}
-  if(seconds>gate*18+18&&gate<2&&!gateOpen){message.textContent="The next knowledge gate is waiting above. Answer it to keep advancing.";started=false;return;}
-  raf=requestAnimationFrame(loop);
- }
- function move(dir){if(started)lane=Math.max(0,Math.min(2,lane+dir));}
- function jump(){if(started)jumpUntil=performance.now()+650;}
- const onKey=e=>{if(!started)return;if(["ArrowLeft","ArrowRight","ArrowUp"," "].includes(e.key)){e.preventDefault();if(e.key==="ArrowLeft")move(-1);if(e.key==="ArrowRight")move(1);if(e.key==="ArrowUp"||e.key===" ")jump();}};
- document.addEventListener("keydown",onKey);
- const cleanup=()=>{started=false;cancelAnimationFrame(raf);document.removeEventListener("keydown",onKey);window.removeEventListener("hashchange",cleanup);};window.addEventListener("hashchange",cleanup,{once:true});
- area.querySelector("#arcade-left").onclick=()=>move(-1);area.querySelector("#arcade-right").onclick=()=>move(1);area.querySelector("#arcade-jump").onclick=jump;
- startButton.onclick=()=>{gate=0;gateOpen=false;started=false;finished=false;items=[];lane=1;lives=3;chips=0;score=0;seconds=0;renderGate();startButton.hidden=true;};
- renderGate();paint(0);updateHud();
+
+  function paint(now) {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#0b1728";
+    ctx.fillRect(0, 0, 900, 480);
+    ctx.fillStyle = "#142b42";
+    ctx.beginPath();
+    ctx.moveTo(205, 0); ctx.lineTo(695, 0); ctx.lineTo(850, 480); ctx.lineTo(50, 480);
+    ctx.closePath(); ctx.fill();
+
+    ctx.strokeStyle = "#496782";
+    ctx.lineWidth = 4;
+    ctx.setLineDash([22, 18]);
+    ctx.beginPath();
+    ctx.moveTo(368, 0); ctx.lineTo(330, 480);
+    ctx.moveTo(532, 0); ctx.lineTo(570, 480);
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (let index = 0; index < 3; index += 1) {
+      const x = laneX[index];
+      const open = gateAnswers[index];
+      ctx.fillStyle = open ? "#4ed0a8" : "#e6a46b";
+      ctx.fillRect(x - 43, 70, 12, 150);
+      ctx.fillRect(x + 31, 70, 12, 150);
+      ctx.fillRect(x - 43, 70, 86, 9);
+      ctx.fillStyle = "#dceaf7";
+      ctx.font = "bold 12px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText("GATE " + (index + 1), x, 55);
+    }
+
+    items.forEach(item => {
+      const x = laneX[item.lane];
+      if (item.type === "chip") {
+        ctx.save();
+        ctx.translate(x, item.y);
+        ctx.rotate(now / 400);
+        ctx.fillStyle = "#72e5c0";
+        ctx.fillRect(-11, -11, 22, 22);
+        ctx.restore();
+      } else {
+        drawRoundRect(x - 26, item.y - 23, 52, 46, 8, "#ff9e6c");
+      }
+    });
+
+    const jumping = now < jumpUntil;
+    const playerY = jumping ? 335 : 390;
+    ctx.save();
+    ctx.translate(laneX[lane], playerY);
+    ctx.shadowColor = "#67dfff";
+    ctx.shadowBlur = 16;
+    drawRoundRect(-21, -30, 42, 54, 13, hitFlash > 0 ? "#ff7485" : "#68dfff");
+    ctx.shadowBlur = 0;
+    ctx.fillStyle = "#092238";
+    ctx.beginPath();
+    ctx.arc(-7, -9, 3, 0, Math.PI * 2);
+    ctx.arc(7, -9, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#d8f8ff";
+    ctx.fillRect(-12, 18, 9, 10);
+    ctx.fillRect(4, 18, 9, 10);
+    ctx.restore();
+
+    ctx.fillStyle = "#d5e7f5";
+    ctx.font = "12px monospace";
+    ctx.textAlign = "left";
+    ctx.fillText("CITY RUN / 45 SECOND SPRINT", 24, 28);
+  }
+
+  function finishRun(won) {
+    started = false;
+    cancelAnimationFrame(animationFrame);
+    const best = Math.max(progress.bestCityRun || 0, score);
+    progress.bestCityRun = best;
+    saveProgress();
+    area.querySelector("#arcade-best").textContent = String(best);
+    message.textContent = won
+      ? "All three gates cleared. You reached the skyline!"
+      : "Run over. Try again and beat your best score.";
+    if (won) award("city-run", "City Run completed", 50);
+    startButton.hidden = false;
+    startButton.disabled = false;
+    startButton.textContent = "Run Again ↻";
+    area.querySelector("#arcade-start").focus();
+  }
+
+  function gameLoop(timestamp) {
+    if (!started) return;
+    const delta = Math.min(0.04, (timestamp - lastFrame) / 1000 || 0);
+    lastFrame = timestamp;
+    seconds -= delta;
+    spawnTimer += delta;
+    hitFlash = Math.max(0, hitFlash - delta);
+
+    if (spawnTimer > 0.9) {
+      spawnTimer = 0;
+      items.push({
+        lane: Math.floor(Math.random() * 3),
+        y: -30,
+        type: Math.random() < 0.68 ? "chip" : "barrier"
+      });
+    }
+
+    const speed = 220 + Math.min(120, (45 - seconds) * 2);
+    items.forEach(item => { item.y += speed * delta; });
+    items = items.filter(item => {
+      if (item.y > 365 && item.y < 435 && item.lane === lane) {
+        if (item.type === "chip") {
+          chips += 1;
+          score += 25;
+          item.y = 600;
+        } else if (timestamp > jumpUntil) {
+          lives -= 1;
+          hitFlash = 0.3;
+          item.y = 600;
+        }
+      }
+      return item.y < 520;
+    });
+
+    score = Math.max(score, Math.floor((45 - seconds) * 2) + chips * 25);
+    updateHud();
+    paint(timestamp);
+
+    if (lives <= 0) {
+      finishRun(false);
+      return;
+    }
+    if (seconds <= 0) {
+      finishRun(true);
+      return;
+    }
+    animationFrame = requestAnimationFrame(gameLoop);
+  }
+
+  function moveLane(direction) {
+    if (started) lane = Math.max(0, Math.min(2, lane + direction));
+  }
+
+  function jump() {
+    if (started) jumpUntil = performance.now() + 650;
+  }
+
+  const onKeyDown = event => {
+    if (!started) return;
+    if (["ArrowLeft", "ArrowRight", "ArrowUp", " "].includes(event.key)) {
+      event.preventDefault();
+      if (event.key === "ArrowLeft") moveLane(-1);
+      if (event.key === "ArrowRight") moveLane(1);
+      if (event.key === "ArrowUp" || event.key === " ") jump();
+    }
+  };
+
+  const cleanup = () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    started = false;
+    cancelAnimationFrame(animationFrame);
+    document.removeEventListener("keydown", onKeyDown);
+    window.removeEventListener("hashchange", cleanup);
+  };
+  document.addEventListener("keydown", onKeyDown);
+  window.addEventListener("hashchange", cleanup, { once: true });
+
+  area.querySelector("#arcade-left").addEventListener("click", () => moveLane(-1));
+  area.querySelector("#arcade-right").addEventListener("click", () => moveLane(1));
+  area.querySelector("#arcade-jump").addEventListener("click", jump);
+  startButton.addEventListener("click", () => {
+    if (started) return;
+    started = true;
+    lane = 1;
+    lives = 3;
+    chips = 0;
+    score = 0;
+    seconds = 45;
+    spawnTimer = 0;
+    items = [];
+    jumpUntil = 0;
+    hitFlash = 0;
+    lastFrame = performance.now();
+    startButton.hidden = true;
+    message.textContent = "Run started. Switch lanes to collect chips and jump over barriers.";
+    updateHud();
+    paint(lastFrame);
+    animationFrame = requestAnimationFrame(gameLoop);
+  });
+
+  renderQuestion();
+  updateHud();
+  paint(0);
 }
 function normalizeProgress(data){
   const clean=freshProgress();
