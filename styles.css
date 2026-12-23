@@ -739,3 +739,9 @@ body[data-theme="violet"] .accent-text{color:#d2a8ff}
 .prompt-live-preview strong{display:block;margin-top:15px;color:#dceafa;font:500 12px/1.6 var(--display)}
 .prompt-live-preview #city-prompt-advice{color:#9eb2c8;font-size:11px;line-height:1.6}
 @media(max-width:700px){.forge-test-grid{grid-template-columns:1fr}.forge-test-actions{flex-direction:column;align-items:stretch}}
+
+
+/* Clearer academy branding and a larger logo mark. */
+.brand{gap:13px;font-size:15px}
+.brand-mark{width:48px;height:48px;font-size:21px;border-radius:12px}
+.brand small{display:none}
