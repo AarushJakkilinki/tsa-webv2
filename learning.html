@@ -1,4 +1,4 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
@@ -15,7 +15,7 @@
     .learning-progress strong{display:block;font:500 20px var(--display)}
     .learning-progress small{display:block;color:#8ea4bd;font:9px var(--mono);letter-spacing:1px;margin-top:4px}
     .learning-progress-track{grid-column:1/-1;height:7px;background:#263950;border-radius:8px;overflow:hidden}
-    .learning-progress-track span{display:block;height:100%;width:0;background:#43c8c7;transition:width .25s}
+    .learning-progress-track progress{display:block;width:100%;height:7px;border:0;border-radius:8px;overflow:hidden;background:#263950;appearance:none}.learning-progress-track progress::-webkit-progress-bar{background:#263950}.learning-progress-track progress::-webkit-progress-value{background:#43c8c7;transition:width .25s}.learning-progress-track progress::-moz-progress-bar{background:#43c8c7}
     .module-stack{display:grid;gap:18px}
     .module-card{padding:24px;background:#101b2d;border:1px solid #2b4059;border-radius:9px}
     .module-head{display:grid;grid-template-columns:54px 1fr auto;gap:15px;align-items:start}
@@ -71,7 +71,7 @@
     <section class="learning-progress" aria-label="Module completion">
       <div><strong id="module-progress-label">0 of 3 modules complete</strong><small>YOUR LEARNING PROGRESS</small></div>
       <div><strong id="module-xp">0 XP</strong><small>EXPERIENCE EARNED</small></div>
-      <div class="learning-progress-track" role="progressbar" aria-label="Modules completed" aria-valuemin="0" aria-valuemax="3" aria-valuenow="0"><span id="module-progress-fill"></span></div>
+      <div class="learning-progress-track"><progress id="module-progress-fill" max="3" value="0">0 of 3 modules</progress></div>
     </section>
 
     <div class="module-stack">
