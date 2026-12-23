@@ -278,6 +278,7 @@ function runCityGame(){
   let score = 0;
   let seconds = 30;
   let lastFrame = 0;
+  let runStartedAt = 0;
   let spawnTimer = 0;
   let items = [];
   let animationFrame = 0;
@@ -369,6 +370,19 @@ function runCityGame(){
     ctx.beginPath();
     ctx.moveTo(205, 0); ctx.lineTo(695, 0); ctx.lineTo(850, 480); ctx.lineTo(50, 480);
     ctx.closePath(); ctx.fill();
+    // Compact skyline gives the run a recognizable destination and sense of depth.
+    const buildings = [
+      [8,210,62,180],[78,150,72,240],[155,235,42,155],[700,190,58,200],
+      [766,125,70,265],[845,220,48,170]
+    ];
+    buildings.forEach(([x,y,w,h],index)=>{
+      ctx.fillStyle=index%2?"#18364d":"#10283d";ctx.fillRect(x,y,w,h);
+      ctx.fillStyle="#47738a";ctx.fillRect(x+8,y+12,5,7);ctx.fillRect(x+25,y+12,5,7);
+      ctx.fillRect(x+8,y+32,5,7);ctx.fillRect(x+25,y+32,5,7);
+      if(w>55){ctx.fillRect(x+45,y+32,5,7);ctx.fillRect(x+45,y+52,5,7);}
+    });
+    ctx.fillStyle="#7bd9d0";ctx.font="bold 11px monospace";ctx.textAlign="center";
+    ctx.fillText("AI CITY",450,105);
 
     ctx.strokeStyle = "#496782";
     ctx.lineWidth = 4;
@@ -449,9 +463,9 @@ function runCityGame(){
 
   function gameLoop(timestamp) {
     if (!started) return;
-    const delta = Math.min(0.04, (timestamp - lastFrame) / 1000 || 0);
+    const delta = Math.min(0.08, (timestamp - lastFrame) / 1000 || 0);
     lastFrame = timestamp;
-    seconds -= delta;
+    seconds = Math.max(0, 30 - (timestamp - runStartedAt) / 1000);
     spawnTimer += delta;
     hitFlash = Math.max(0, hitFlash - delta);
 
@@ -540,7 +554,8 @@ function runCityGame(){
     items = [];
     jumpUntil = 0;
     hitFlash = 0;
-    lastFrame = performance.now();
+    runStartedAt = performance.now();
+    lastFrame = runStartedAt;
     startButton.hidden = true;
     message.textContent = "Run started. Switch lanes to collect chips and jump over barriers.";
     updateHud();
