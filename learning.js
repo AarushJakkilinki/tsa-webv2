@@ -22,6 +22,7 @@
   }
 
   let progress = readProgress();
+  document.body.dataset.theme = progress.activeTheme || "default";
 
   function saveProgress() {
     try {
