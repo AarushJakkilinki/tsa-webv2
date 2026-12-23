@@ -512,3 +512,9 @@ button:disabled{cursor:not-allowed}
   .top-level{display:none}
   .menu-toggle{display:block}
 }
+
+
+/* Final contrast refinements for small labels and primary actions. */
+.button-primary{background-color:#514bb8;color:#f5f7fa}
+.button-primary:hover{background-color:#5b55c9}
+.simulator-top small{color:#8ca7bf}
