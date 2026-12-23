@@ -490,3 +490,13 @@ footer{align-items:center}
 #run-knowledge-next:disabled{opacity:.42;cursor:not-allowed}
 #arcade-start:disabled{opacity:.4;cursor:not-allowed}
 @media(max-width:700px){.gate-answers{grid-template-columns:1fr}.gate-question-top{gap:8px}.gate-count{min-width:45px;min-height:45px}}
+
+
+/* Accessibility and submission polish */
+.skip-link{position:fixed;left:16px;top:12px;z-index:1000;padding:11px 15px;border-radius:6px;background:#e7f8ff;color:#071522;font-weight:800;transform:translateY(-160%);transition:transform .15s}.skip-link:focus{transform:translateY(0)}
+:focus-visible{outline:2px solid #72d7f2;outline-offset:3px}
+button:disabled{cursor:not-allowed}
+.reference-note p+p{margin-top:12px}
+.document-status ul{margin:14px 0 16px;padding-left:22px;color:#a5b5c9;font-size:12px;line-height:1.8}
+.gate-clear-note{padding:14px 16px;border:1px solid #3c9d84;border-radius:7px;background:#102d2c;color:#9de8d4;font-weight:700}
+@media(max-width:650px){.skip-link{left:10px;top:8px}.reference-item{grid-template-columns:1fr}.reference-item>a{justify-self:start}.gate-question-top{align-items:flex-start}}
