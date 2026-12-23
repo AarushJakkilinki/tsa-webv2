@@ -26,7 +26,7 @@
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="topbar">
-    <a class="brand" href="index.html#home" aria-label="AI Academy home"><span class="brand-mark" aria-hidden="true">AI</span><span>AI <b>ACADEMY</b><small>EXPLORE. EXPERIMENT. UNDERSTAND.</small></span></a>
+    <a class="brand" href="index.html#home" ><span class="brand-mark" aria-hidden="true">AI</span><span>AI <b>ACADEMY</b><small>EXPLORE. EXPERIMENT. UNDERSTAND.</small></span></a>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
       <a class="nav-link" href="index.html#home">Home</a>
       <a class="nav-link" href="learning.html">Learning Modules</a>
@@ -38,7 +38,7 @@
       <a class="nav-link active" href="references.html" aria-current="page">Reference Page</a>
       <a class="nav-link" href="index.html#about">About</a>
     </nav>
-    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false">☰</button>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Menu" aria-controls="main-nav" aria-expanded="false">☰ Menu</button>
   </header>
   <main class="reference-main" id="main-content" tabindex="-1">
     <div class="page-heading">
@@ -140,13 +140,15 @@
       const close = () => {
         nav.classList.remove("open");
         menu.setAttribute("aria-expanded", "false");
-        menu.setAttribute("aria-label", "Open navigation");
+        menu.setAttribute("aria-label", "Menu");
+        menu.textContent = "☰ Menu";
       };
       menu.addEventListener("click", () => {
         const open = !nav.classList.contains("open");
         nav.classList.toggle("open", open);
         menu.setAttribute("aria-expanded", String(open));
-        menu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+        menu.setAttribute("aria-label", open ? "Close" : "Menu");
+        menu.textContent = open ? "× Close" : "☰ Menu";
       });
       nav.querySelectorAll("a").forEach(link => link.addEventListener("click", close));
       document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
