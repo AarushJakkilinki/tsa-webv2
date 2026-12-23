@@ -674,14 +674,20 @@ select,option{background-color:#0d1a29;color:#eaf2f8;color-scheme:dark}
 .theme-wallet strong{display:block;margin-top:5px;color:#ffe09a;font:600 20px var(--display)}
 .theme-store{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}
 .theme-card{overflow:hidden;border:1px solid var(--line);border-radius:9px;background:var(--raised);min-width:0}
-.theme-preview{height:92px;padding:12px;display:flex;align-items:flex-end;gap:7px;background:#080f1d;border-bottom:1px solid var(--line)}
-.theme-preview i{display:block;width:25%;height:44px;border-radius:4px 4px 0 0;background:#101b2d;border:1px solid #263750}
-.theme-preview i:nth-child(2){height:60px}.theme-preview i:nth-child(3){height:34px}
-.theme-preview-default{background:#080f1d}.theme-preview-default i{background:#17243a;border-color:#43d9e8}
-.theme-preview-forest{background:#071912}.theme-preview-forest i{background:#173729;border-color:#64d6a0}
-.theme-preview-sunset{background:#21110f}.theme-preview-sunset i{background:#46241e;border-color:#ffad72}
-.theme-preview-ice{background:#0a1a2a}.theme-preview-ice i{background:#1c3a54;border-color:#83d8f3}
-.theme-preview-violet{background:#170f24}.theme-preview-violet i{background:#302044;border-color:#c19bff}
+.theme-preview{height:100px;padding:10px 12px;display:block;overflow:hidden;border-bottom:1px solid var(--line);background:#080f1d}
+.theme-preview .preview-top{height:15px;display:flex;align-items:center;justify-content:space-between;padding:0 6px;border-radius:4px 4px 0 0;background:#101b2d;border:1px solid #263750;border-bottom:0}
+.theme-preview .preview-top span{width:35px;height:4px;border-radius:4px;background:#a8b5ca}
+.theme-preview .preview-top i{width:22px;height:6px;border-radius:4px;background:#43d9e8}
+.theme-preview .preview-body{height:64px;padding:7px 8px;display:grid;grid-template-columns:1fr 42px;grid-template-rows:12px 5px 5px;gap:4px;border:1px solid #263750;border-radius:0 0 4px 4px;background:#17243a}
+.theme-preview .preview-body b{grid-column:1/3;color:#f4f7ff;font:600 8px var(--display)}
+.theme-preview .preview-body span{width:80%;height:4px;border-radius:4px;background:#a8b5ca;opacity:.65}
+.theme-preview .preview-body span:nth-of-type(2){width:58%}
+.theme-preview .preview-body em{grid-column:2;grid-row:2/4;display:grid;place-items:center;border-radius:3px;background:#5964db;color:#fff;font:normal 7px var(--body)}
+.theme-preview-default{background:#080f1d}.theme-preview-default .preview-top,.theme-preview-default .preview-body{border-color:#263750}.theme-preview-default .preview-body{background:#17243a}
+.theme-preview-forest{background:#071912}.theme-preview-forest .preview-top{background:#10251b;border-color:#315342}.theme-preview-forest .preview-body{background:#193326;border-color:#315342}.theme-preview-forest .preview-top i,.theme-preview-forest .preview-body em{background:#246b4c}
+.theme-preview-sunset{background:#21110f}.theme-preview-sunset .preview-top{background:#2a1917;border-color:#634039}.theme-preview-sunset .preview-body{background:#39221e;border-color:#634039}.theme-preview-sunset .preview-top i,.theme-preview-sunset .preview-body em{background:#a84f37}
+.theme-preview-ice{background:#0a1a2a}.theme-preview-ice .preview-top{background:#10283b;border-color:#365b73}.theme-preview-ice .preview-body{background:#18364d;border-color:#365b73}.theme-preview-ice .preview-top i,.theme-preview-ice .preview-body em{background:#24688b}
+.theme-preview-violet{background:#170f24}.theme-preview-violet .preview-top{background:#21172f;border-color:#503b68}.theme-preview-violet .preview-body{background:#30213f;border-color:#503b68}.theme-preview-violet .preview-top i,.theme-preview-violet .preview-body em{background:#6842a0}
 .theme-card-copy{padding:13px}
 .theme-state{color:#d8bd79;font:9px var(--mono);letter-spacing:.08em}
 .theme-card h3{margin:5px 0 3px;font:600 15px var(--display)}
@@ -710,3 +716,26 @@ body[data-theme="violet"]{--bg:#130d20;--surface:#21172f;--raised:#30213f;--line
 body[data-theme="violet"] .topbar{background:#180f26ee;border-color:#49345f}
 body[data-theme="violet"] .button-primary{background:#6842a0;border-color:#a47ad6}
 body[data-theme="violet"] .accent-text{color:#d2a8ff}
+
+/* Prompt Forge is a testing bench; Prompt Plaza is the writing assignment. */
+.forge-test-grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(270px,.95fr);gap:18px;margin-top:20px}
+.forge-fields>label{display:grid;gap:8px;color:#d9e7f4;font-size:12px;font-weight:600}
+.forge-fields textarea{width:100%;min-height:250px;padding:13px;background:#14243a;border:1px solid #344b66;border-radius:6px;color:#e6effb;font:12px/1.7 var(--body);resize:vertical}
+.forge-test-actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.forge-small-note{color:var(--muted);font-size:10px}
+.forge-test-score{display:flex;align-items:baseline;gap:6px;margin:16px 0 4px}
+.forge-test-score strong{font:600 42px var(--display);color:#dff5ff}
+.forge-test-score span{color:var(--muted);font:11px var(--mono)}
+.forge-checklist{list-style:none;padding:0;margin:14px 0;display:grid;gap:9px}
+.forge-checklist li{display:flex;justify-content:space-between;gap:10px;color:#a9b9cc;font-size:11px}
+.forge-checklist li.met{color:#8fe4c7}
+.forge-checklist li span{color:#8ea3ba;font:10px var(--mono)}
+.forge-test-cases,.prompt-assignment{margin-top:16px;padding:16px 18px;border:1px solid #304660;border-radius:7px;background:#122438}
+.forge-test-cases p,.prompt-assignment li{color:#a9b9cc;font-size:11px;line-height:1.7}
+.prompt-assignment strong{font:500 13px var(--display)}
+.prompt-assignment ul{margin:10px 0 0;padding-left:19px}
+.prompt-workshop-fields textarea{width:100%;min-height:240px;padding:13px;border:1px solid #344b66;border-radius:6px;background:#14243a;color:#e6effb;font:12px/1.7 var(--body)}
+.prompt-workshop-fields .prompt-workshop-actions{justify-content:flex-start;flex-wrap:wrap}
+.prompt-live-preview strong{display:block;margin-top:15px;color:#dceafa;font:500 12px/1.6 var(--display)}
+.prompt-live-preview #city-prompt-advice{color:#9eb2c8;font-size:11px;line-height:1.6}
+@media(max-width:700px){.forge-test-grid{grid-template-columns:1fr}.forge-test-actions{flex-direction:column;align-items:stretch}}
