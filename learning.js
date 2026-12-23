@@ -25,6 +25,16 @@
   let progress = readProgress();
   document.body.dataset.theme = progress.activeTheme || "default";
 
+  // Mix every learning-module multiple-choice question on each page load.
+  document.querySelectorAll(".exercise").forEach(exercise => {
+    const labels = Array.from(exercise.querySelectorAll("label")).filter(label => label.querySelector('input[type="radio"]'));
+    for (let index = labels.length - 1; index > 0; index--) {
+      const swapIndex = Math.floor(Math.random() * (index + 1));
+      [labels[index], labels[swapIndex]] = [labels[swapIndex], labels[index]];
+    }
+    labels.forEach(label => exercise.querySelector("fieldset")?.appendChild(label) || label.parentNode.appendChild(label));
+  });
+
   function saveProgress() {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
