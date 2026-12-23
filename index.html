@@ -10,7 +10,7 @@
   <script src="app.js" defer></script>
 </head>
 <body>
-  
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="topbar">
     <a class="brand" href="#home" aria-label="AI Academy home"><span class="brand-mark" aria-hidden="true">AI</span><span>AI <b>ACADEMY</b><small>EXPLORE. EXPERIMENT. UNDERSTAND.</small></span></a>
     <nav class="main-nav" id="main-nav" aria-label="Main navigation">
@@ -20,7 +20,7 @@
     <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false">☰</button>
   </header>
 
-  <main>
+  <main id="main-content" tabindex="-1">
     <section class="page active-page" id="home">
       <div class="hero">
         <div class="hero-copy">
@@ -102,10 +102,10 @@
       <div id="city-challenge" class="workspace hidden"></div>
     </section>
     <section class="page" id="challenges">
-      <div class="page-heading"><div class="eyebrow">THE ACADEMY ARENA / 04</div><h1>Put your knowledge <span class="accent-text">to the test.</span></h1><p>Check what you know, build confidence, and take on the five-gate City Run.</p></div>
+      <div class="page-heading"><div class="eyebrow">THE ACADEMY ARENA / 04</div><h1>Put your knowledge <span class="accent-text">to the test.</span></h1><p>Check what you know, build confidence, and take on the three-gate City Run.</p></div>
       <div class="challenge-layout">
         <article class="challenge-feature"><span class="mini-label">KNOWLEDGE CHECK / 09 QUESTIONS</span><h2>Academy assessment</h2><p>Nine questions across AI fundamentals, prompt writing, and responsible AI. See your score and review explanations.</p><button type="button" class="button button-primary" id="start-assessment">Start assessment ↗</button></article>
-        <article class="challenge-feature city-run-feature"><span class="mini-label">ARCADE CHALLENGE / 45-SECOND RUN</span><h2>City Run</h2><p>A quick arcade runner. Switch lanes, jump over barriers, collect glowing data chips, and reach the skyline before your energy runs out.</p><div class="run-record"><span>BEST SCORE</span><b id="run-best">0</b></div><button type="button" class="button button-outline" id="start-city-run">Enter City Run ↗</button></article>
+        <article class="challenge-feature city-run-feature"><span class="mini-label">ARCADE CHALLENGE / 45-SECOND RUN</span><h2>City Run</h2><p>Answer three AI checkpoints, then steer through three lanes, jump over barriers, collect data chips, and reach the skyline in a 45-second run.</p><div class="run-record"><span>BEST SCORE</span><b id="run-best">0</b></div><button type="button" class="button button-outline" id="start-city-run">Enter City Run ↗</button></article>
       </div>
       <div class="workspace hidden" id="assessment-workspace"></div>
       <div class="workspace hidden" id="city-run-workspace"></div>
@@ -118,18 +118,7 @@
       <div class="data-tools"><div><h3>Your data stays yours.</h3><p>Export a backup or reset this browser's progress.</p></div><div><button type="button" class="button button-outline" id="export-data">Export progress JSON</button><button type="button" class="button button-danger" id="reset-data">Reset progress</button></div></div>
     </section>
 
-    <section class="page" id="about"><div class="page-heading"><div class="eyebrow">ABOUT THIS PROJECT</div><h1>Knowledge with <span class="accent-text">purpose.</span></h1><p>AI Academy is a student-centered learning experience designed to make artificial intelligence understandable, practical, and responsible.</p></div><div class="about-grid"><article class="panel"><span class="mini-label">OUR PURPOSE</span><h2>Learn the technology. Understand the impact.</h2><p>Artificial intelligence is becoming part of everyday life. AI Academy helps students understand the ideas behind it, experiment with simplified models, and think critically about its effects.</p></article><article class="panel"><span class="mini-label">BUILT FOR LEARNING</span><h2>Explore at your own pace.</h2><p>Lessons, simulations, challenges, and progress tracking work directly in your browser. No account, paid service, or external AI API is required.</p></article></div><section class="panel copyright-document" aria-labelledby="copyright-title">
-  <span class="mini-label">REQUIRED TSA DOCUMENT</span>
-  <h2 id="copyright-title">Student Copyright Checklist</h2>
-  <p>Download the official checklist for students and chapter advisors.</p>
-  <span class="button button-primary copyright-pdf-pending" aria-disabled="true" title="The original uploaded PDF must be reattached before this link can be activated.">Student Copyright Checklist PDF · awaiting original file</span>
-</section>
-<section class="panel copyright-document" aria-labelledby="work-log-title">
-  <span class="mini-label">REQUIRED TSA DOCUMENT</span>
-  <h2 id="work-log-title">Work Log</h2>
-  <p>The completed team Work Log PDF still needs to be added to the Reference Page. The site will link the original document once it is supplied.</p>
-  <a class="text-link" href="references.html">Open Reference Page ↗</a>
-</section>
+    <section class="page" id="about"><div class="page-heading"><div class="eyebrow">ABOUT THIS PROJECT</div><h1>Knowledge with <span class="accent-text">purpose.</span></h1><p>AI Academy is a student-centered learning experience designed to make artificial intelligence understandable, practical, and responsible.</p></div><div class="about-grid"><article class="panel"><span class="mini-label">OUR PURPOSE</span><h2>Learn the technology. Understand the impact.</h2><p>Artificial intelligence is becoming part of everyday life. AI Academy helps students understand the ideas behind it, experiment with simplified models, and think critically about its effects.</p></article><article class="panel"><span class="mini-label">BUILT FOR LEARNING</span><h2>Explore at your own pace.</h2><p>Lessons, simulations, challenges, and progress tracking work directly in your browser. No account or external AI API is required. The AI Lab uses transparent, simplified local simulations to teach core ideas.</p></article></div>
 <div class="sources"><span class="mini-label">SOURCES &amp; REFERENCES</span><a href="references.html">Open the dedicated Reference Page ↗</a><a href="https://www.nist.gov/itl/ai-risk-management-framework" target="_blank" rel="noopener noreferrer">NIST AI Risk Management Framework ↗</a><a href="https://www.unesco.org/en/artificial-intelligence/recommendation-ethics" target="_blank" rel="noopener noreferrer">UNESCO Recommendation on the Ethics of AI ↗</a><a href="https://ai.google/responsibility/principles/" target="_blank" rel="noopener noreferrer">Google AI Principles ↗</a></div></section>
   </main>
   <footer><a class="footer-brand" href="#home">AI <b>ACADEMY</b></a><span>Explore. Experiment. Understand.</span><span>Designed for curious minds <span class="footer-star">✳</span></span></footer>
