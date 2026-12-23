@@ -114,7 +114,12 @@
               <div class="coverage-scale"><span>Mostly similar photos</span><span>More varied photos</span></div>
               <button class="button button-outline" type="button" id="test-photo-button">Test a new photo ↗</button>
               <p class="training-output" id="coverage-output" aria-live="polite">The model has mostly seen one kind of photo. Try a new example to see why variety matters.</p>
-            </section></div>
+            </section>
+
+      <section class="lesson-section"><h2>4. Different ways models learn</h2><p><b>Supervised learning</b> uses examples with a known label or answer. A model might study pictures labeled “cat” and “not a cat,” then classify a new image.</p><p><b>Unsupervised learning</b> looks for structure in data without a correct label for every example. A system might group music listeners with similar patterns; those groups do not mean every person is the same.</p><p><b>Reinforcement learning</b> involves an agent taking actions and receiving feedback, often described as rewards or penalties. It can learn which actions tend to work better in a defined environment.</p><div class="example-box"><strong>Key distinction</strong><span>The best learning approach depends on the task, available data, and what success should mean.</span></div></section>
+      <section class="lesson-section"><h2>5. How do we evaluate an AI model?</h2><p>Models should be evaluated on examples that were not used to train them. Developers may also use validation data while comparing approaches. Keeping a final test set separate gives a more honest estimate of performance.</p><p>Accuracy is useful, but it is not the whole story. With imbalanced data, a model can appear accurate while missing important cases. Teams may examine false positives, false negatives, and performance across different groups.</p><p>Testing should reflect the real setting. A model trained on bright, clear photos may struggle with dim images; a model tested on one writing style may fail on others.</p></section>
+      <section class="lesson-section"><h2>6. Limits, mistakes, and human judgment</h2><p>AI systems make mistakes when data is incomplete, patterns do not fit a new situation, or a task is outside their design. Generative AI can produce fluent answers with invented details, sometimes called hallucinations.</p><p>Do not treat confident wording, a polished image, or a numerical score as proof. Check important facts, open cited sources, compare claims with trustworthy references, and ask a qualified person when consequences are significant.</p><p>People design, select, deploy, and monitor AI systems. Human responsibility does not disappear when a computer contributes to a decision.</p></section>
+          </div>
           <div class="exercise">
             <span class="mini-label">KNOWLEDGE CHECK / 01</span>
             <h3>Test your understanding</h3>
@@ -135,18 +140,16 @@
           <span class="module-status" id="status-tools">NOT COMPLETE</span>
         </div>
         <div class="module-body">
-          <div><h3>Build a useful prompt</h3><p>Specific instructions give an AI tool a clearer target. A prompt should explain the job, the situation, who the response is for, what the output should look like, and what limitations matter.</p><ul><li>Ask for one clear task with an action verb.</li><li>Include the information the tool needs—but no private data.</li><li>Choose a format that makes the answer easy to use.</li><li>Verify important facts and revise weak results.</li></ul><p class="module-tip">Build and improve a prompt in the activity on this card. Your preview and quality score update as you work.</p></div>
+          <div><h3>The anatomy of an effective prompt</h3><p>A useful prompt gives an AI tool a well-defined job and enough context to produce an answer you can evaluate.</p><ul><li><b>Task:</b> say exactly what action to perform.</li><li><b>Context:</b> include relevant background and source material.</li><li><b>Audience:</b> explain who will use the response.</li><li><b>Format:</b> request a table, outline, or explanation.</li><li><b>Constraints:</b> set limits, standards, and things to avoid.</li></ul><h3>Improve through iteration</h3><p>Read the first response critically. Identify what is missing, ask a focused follow-up, and compare the revision with your original goal. Each added detail should improve the result.</p><h3>Use a simple review loop</h3><ol><li>Check whether the answer actually completes the task.</li><li>Look for unsupported claims, missing context, and outdated details.</li><li>Ask for a targeted revision instead of starting over without a reason.</li><li>Verify facts and sources before using the result.</li></ol><h3>Know when not to use AI</h3><p>Do not use an AI tool when the task requires private information that should not be shared, when the tool is not permitted, or when its output cannot be checked. For high-stakes choices, seek qualified human guidance.</p><div class="example-box"><strong>Example revision</strong><span>Instead of “make this better,” ask “Rewrite this paragraph for a Grade 9 audience, keep the original meaning, and list any facts that need a source.”</span></div><p class="module-tip">Prompt Forge in AI Lab is the Academy's single prompt builder. This activity practices evaluating prompts instead of creating another duplicate generator.</p></div>
           <div class="exercise">
-            <span class="mini-label">PROMPT WORKSHOP / LIVE QUALITY CHECK</span>
-            <h3>Make a prompt that is specific.</h3>
-            <label>Task<textarea id="prompt-task" placeholder="e.g. Compare three renewable energy sources for a science presentation"></textarea></label>
-            <label>Context<textarea id="prompt-context" placeholder="Explain the situation and what information the tool needs"></textarea></label>
-            <label>Audience<input id="prompt-audience" type="text" placeholder="e.g. Grade 10 science students"></label>
-            <label>Output format<select id="prompt-format"><option value="">Choose a format</option><option>Comparison table</option><option>Day-by-day table</option><option>Step-by-step guide</option><option>Short explanation</option><option>Presentation outline</option></select></label>
-            <label>Constraints<textarea id="prompt-constraints" placeholder="e.g. Use reliable sources, avoid jargon, keep it under 300 words"></textarea></label>
-            <div class="prompt-meter"><span id="prompt-score-fill"></span></div>
-            <p class="exercise-feedback" id="prompt-score-label" aria-live="polite">Prompt quality: 0 / 100. Complete each field with meaningful details.</p>
-            <pre class="prompt-output" id="prompt-preview">Your finished prompt will appear here.</pre>
+            <span class="mini-label">PROMPT REVIEW / SKILL CHECK</span>
+            <h3>Which prompt gives the clearest direction?</h3>
+            <p>Choose the strongest prompt for a student comparing two renewable energy sources.</p>
+            <label><input type="radio" name="prompt-review" value="weak"> "Tell me about energy."</label>
+            <label><input type="radio" name="prompt-review" value="better"> "Explain solar and wind energy."</label>
+            <label><input type="radio" name="prompt-review" value="strong"> "Compare solar and wind energy in a table for Grade 9. Include how each generates electricity, one advantage, one limitation, and two reliable sources to verify."</label>
+            <p class="exercise-feedback" id="prompt-review-feedback" aria-live="polite">Select an option, then check your reasoning.</p>
+            <button class="button button-secondary" type="button" id="check-prompt-review">Check prompt quality</button>
             <button class="button button-primary" type="button" id="complete-tools" disabled>Complete practical module · earn 25 XP</button>
           </div>
         </div>
@@ -159,7 +162,7 @@
           <span class="module-status" id="status-ethics">NOT COMPLETE</span>
         </div>
         <div class="module-body">
-          <div><h3>Before you rely on an AI tool</h3><p>AI systems can reflect gaps or unfair patterns in their data. They can also produce inaccurate content or expose sensitive information if users share it carelessly. People remain responsible for checking results and considering who may be affected.</p><ul><li>Do not enter passwords, private records, or unnecessary personal information.</li><li>Check important claims against reliable sources.</li><li>Look for unequal performance across different groups.</li><li>Keep human review for important decisions.</li><li>Follow school, teacher, and tool-specific rules.</li></ul><p class="module-tip">Use the ethics case on this card to practice making a responsible decision.</p></div>
+          <div><h3>Before you rely on an AI tool</h3><p>AI systems can reflect gaps or unfair patterns in their data. They can also produce inaccurate content or expose sensitive information if users share it carelessly. People remain responsible for checking results and considering who may be affected.</p><ul><li>Do not enter passwords, private records, or unnecessary personal information.</li><li>Check important claims against reliable sources.</li><li>Look for unequal performance across different groups.</li><li>Keep human review for important decisions.</li><li>Follow school, teacher, and tool-specific rules.</li></ul><h3>Fairness is more than equal treatment</h3><p>Ask whether the data represents the people affected, whether errors are distributed unevenly, and whether a person can challenge an automated result. A system can produce the same process for everyone and still create unfair outcomes.</p><h3>Protect privacy by design</h3><p>Share the minimum information needed. Remove names and identifying details from examples, check how a tool stores submitted content, and follow school rules before uploading files or records.</p><h3>Four questions before using AI</h3>Use the ethics case on this card to practice making a responsible decision.</p></div>
           <div class="exercise">
             <span class="mini-label">ETHICS CASE / 01</span>
             <h3>A school wants to use an AI study tool.</h3>
@@ -174,7 +177,7 @@
       </article>
     </div>
 
-    <div class="learning-bottom"><strong>How progress works:</strong> XP is awarded once for each completed module and is saved in this browser. The same progress is used by the AI Academy dashboard. A short or meaningless prompt will not pass the practical activity—quality matters more than filling boxes.</div>
+    <div class="learning-bottom"><strong>How progress works:</strong> XP is awarded once for each completed module and is saved in this browser. The same progress is used by the AI Academy dashboard. The practical activity checks whether you can recognize a clear, useful prompt.</div>
   </main>
   <footer><a class="footer-brand" href="index.html#home">AI <b>ACADEMY</b></a><span>Explore. Experiment. Understand.</span><span>Designed for curious minds <span class="footer-star">✳</span></span></footer>
 
