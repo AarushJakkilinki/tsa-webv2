@@ -143,5 +143,11 @@
       document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
     })();
   </script>
+<script>
+  try {
+    const saved = JSON.parse(localStorage.getItem("ai-academy-progress-v1") || "{}");
+    document.body.dataset.theme = saved.activeTheme || "default";
+  } catch { document.body.dataset.theme = "default"; }
+</script>
 </body>
 </html>
