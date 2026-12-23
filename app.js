@@ -432,32 +432,40 @@ if(typeof cityUnlocks==="function")cityUnlocks();
 if(typeof renderMissions==="function")renderMissions();
 
 
-/* Interactive home model: a small, transparent pattern-recognition demo. */
-(function connectHomeSimulator(){
-  const choices=[...document.querySelectorAll(".signal-choice")];
-  const run=document.querySelector("#run-simulator");
-  const result=document.querySelector("#simulator-result");
-  const core=document.querySelector("#signal-core");
-  if(!choices.length||!run||!result||!core)return;
-  let signal="sun";
-  const labels={sun:"Sunny",rain:"Rainy",cloud:"Cloudy"};
-  choices.forEach(button=>button.addEventListener("click",()=>{
-    signal=button.dataset.signal;
-    choices.forEach(item=>item.classList.toggle("active",item===button));
-    result.textContent=labels[signal]+" signal selected. Run the model to see its prediction.";
-    core.textContent="AI";
-    core.classList.remove("model-running","model-result");
-  }));
-  run.addEventListener("click",()=>{
-    core.classList.remove("model-result");core.classList.add("model-running");
-    result.textContent="Scanning the input and comparing learned patterns…";
-    window.setTimeout(()=>{
-      const predictions={sun:"Prediction: HIGH solar output. The model matched a strong sunlight pattern.",rain:"Prediction: LOW solar output. The model matched a low-light pattern.",cloud:"Prediction: MODERATE solar output. The model matched a partial-light pattern."};
-      core.classList.remove("model-running");core.classList.add("model-result");
-      core.textContent=signal==="sun"?"HIGH":signal==="rain"?"LOW":"MID";
-      result.textContent=predictions[signal];
-    },420);
-  });
+/* Ambient neural-network particles for the home-page hero. */
+(function drawNeuralParticles(){
+  const canvas=document.querySelector("#neural-particles");
+  if(!canvas)return;
+  const context=canvas.getContext("2d");
+  if(!context)return;
+  const reduceMotion=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let width=0,height=0,points=[],frame=0;
+  const resize=()=>{
+    const bounds=canvas.getBoundingClientRect();
+    const ratio=Math.min(window.devicePixelRatio||1,1.7);
+    width=bounds.width;height=bounds.height;
+    canvas.width=Math.round(width*ratio);canvas.height=Math.round(height*ratio);
+    context.setTransform(ratio,0,0,ratio,0,0);
+    const count=Math.max(34,Math.min(78,Math.round(width*height/7200)));
+    points=Array.from({length:count},()=>({x:Math.random()*width,y:Math.random()*height,vx:(Math.random()-.5)*.28,vy:(Math.random()-.5)*.28,r:Math.random()*1.6+.5,phase:Math.random()*Math.PI*2}));
+  };
+  const draw=()=>{
+    context.clearRect(0,0,width,height);
+    points.forEach((p,i)=>{
+      if(!reduceMotion){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>width)p.vx*=-1;if(p.y<0||p.y>height)p.vy*=-1;}
+      const pulse=.45+Math.sin(frame*.018+p.phase)*.22;
+      for(let j=i+1;j<points.length;j++){
+        const q=points[j],dx=p.x-q.x,dy=p.y-q.y,distance=Math.hypot(dx,dy);
+        if(distance<112){context.strokeStyle="rgba(92,190,239,"+((1-distance/112)*.2)+")";context.lineWidth=.7;context.beginPath();context.moveTo(p.x,p.y);context.lineTo(q.x,q.y);context.stroke();}
+      }
+      context.fillStyle="rgba(159,231,255,"+pulse+")";
+      context.shadowBlur=10;context.shadowColor="#52c8ff";context.beginPath();context.arc(p.x,p.y,p.r,0,Math.PI*2);context.fill();context.shadowBlur=0;
+    });
+    frame++;
+    if(!reduceMotion)requestAnimationFrame(draw);
+  };
+  resize();draw();
+  window.addEventListener("resize",resize,{passive:true});
 })();
 
 /* Keep the illustrated map and district cards in sync with progression. */
