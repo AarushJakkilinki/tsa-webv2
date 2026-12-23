@@ -164,7 +164,12 @@ const assessmentQuestions=[
 ["What is the best response when an AI tool makes a mistake?",["Check the evidence, correct the output, and report recurring issues","Assume the next answer will be correct","Hide the mistake"],0,"Review and correct AI outputs. Reporting recurring issues can improve safe use."]
 ];
 function startAssessment(){
- const area=document.querySelector("#assessment-workspace");area.classList.remove("hidden");let index=0,score=0,answers=[];
+ const area=document.querySelector("#assessment-workspace");
+ const cityArea=document.querySelector("#city-run-workspace");
+ if(cityArea){cityArea.classList.add("hidden");cityArea.innerHTML="";}
+ const cityButton=document.querySelector("#start-city-run");
+ if(cityButton){cityButton.disabled=false;cityButton.textContent="Enter City Run ↗";}
+ area.classList.remove("hidden");area.scrollIntoView({behavior:"smooth",block:"start"});let index=0,score=0,answers=[];
  const answerOrders=assessmentQuestions.map(q=>{const options=q[1].map((answer,originalIndex)=>({answer,originalIndex}));for(let i=options.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[options[i],options[j]]=[options[j],options[i]];}return options;});
  const render=()=>{const q=assessmentQuestions[index],options=answerOrders[index];area.innerHTML='<div class="assessment-top"><span class="mini-label">ACADEMY ASSESSMENT / QUESTION '+(index+1)+' OF 15</span><span class="case-count">'+score+' CORRECT</span></div><div class="case-progress">'+assessmentQuestions.map((x,i)=>'<span class="'+(i<index?"passed":i===index?"current":"")+'"></span>').join("")+'</div><h2>'+q[0]+'</h2><div class="answer-list">'+options.map((option,i)=>'<button type="button" class="answer-option" data-assessment="'+i+'">'+String.fromCharCode(65+i)+'. '+option.answer+'</button>').join("")+'</div><div id="assessment-feedback" aria-live="polite"></div><button type="button" class="button button-primary" id="assessment-next" disabled>'+(index===14?"See results":"Next question →")+'</button>';
  area.querySelectorAll("[data-assessment]").forEach(b=>b.onclick=()=>{area.querySelectorAll("[data-assessment]").forEach(x=>x.disabled=true);const correct=options[Number(b.dataset.assessment)].originalIndex===q[2];if(correct)score++;answers.push(correct);b.classList.add(correct?"correct":"incorrect");area.querySelector("#assessment-feedback").innerHTML='<p class="feedback">'+(correct?"Correct. ":"Review: ")+q[3]+'</p>';area.querySelector("#assessment-next").disabled=false});
@@ -184,7 +189,11 @@ function missionDone(target){if(target==="city-first-three")return["city-data","
 function renderMissions(){const area=document.querySelector("#mission-list");if(!area)return;area.innerHTML=missionDefinitions.map(m=>{const done=missionDone(m.target),claimed=!!progress.missions[m.id];return '<article class="mission-row '+(claimed?"claimed":"")+'"><div class="mission-mark">'+(claimed?"✓":"✦")+'</div><div><b>'+m.title+'</b><p>'+m.description+'</p><small>'+(claimed?"REWARD CLAIMED":done?"READY TO CLAIM":"IN PROGRESS")+'</small></div><button type="button" class="button '+(done&&!claimed?"button-primary":"button-outline")+'" data-mission="'+m.id+'" '+(!done||claimed?"disabled":"")+'>'+(claimed?"Claimed · "+m.reward+" XP":done?"Claim "+m.reward+" XP":"Locked")+'</button></article>'}).join("");document.querySelectorAll("[data-mission]").forEach(button=>button.onclick=()=>{const m=missionDefinitions.find(x=>x.id===button.dataset.mission);if(!m||!missionDone(m.target)||progress.missions[m.id])return;progress.missions[m.id]=true;award("mission-"+m.id,"Mission: "+m.title,m.reward);renderMissions()})}
 function runCityGame(){
  const area=document.querySelector("#city-run-workspace"),launch=document.querySelector("#start-city-run");if(!area)return;
- area.classList.remove("hidden");if(launch){launch.textContent="City Run ready ✓";launch.disabled=true;}
+ const assessmentArea=document.querySelector("#assessment-workspace");
+ if(assessmentArea){assessmentArea.classList.add("hidden");assessmentArea.innerHTML="";}
+ const assessmentButton=document.querySelector("#start-assessment");
+ if(assessmentButton){assessmentButton.disabled=false;assessmentButton.textContent="Start assessment ↗";}
+ area.classList.remove("hidden");area.scrollIntoView({behavior:"smooth",block:"start"});if(launch){launch.textContent="City Run ready ✓";launch.disabled=true;}
  const questions=[
 {q:"What does a machine-learning model learn?",a:["Patterns from examples","Human feelings","Perfect answers"],correct:0,why:"Models learn patterns, not human experiences or perfect accuracy."},
 {q:"Why test a model with unseen examples?",a:["To slow training","To check if patterns work on new data","To raise its training score"],correct:1,why:"Unseen data helps reveal whether a model generalizes."},
