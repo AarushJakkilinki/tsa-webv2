@@ -100,11 +100,11 @@ function openForge(){
  const runTests=()=>{
   const prompt=input.value.trim();
   const words=prompt.split(/\s+/).filter(Boolean);
-  const has=(patterns)=>patterns.some(pattern=>pattern.test(prompt));
+  const has=(pattern)=>pattern.test(prompt);
   const tests=[
    ["Clear task",20,has(/\b(explain|create|compare|analy[sz]e|design|summari[sz]e|evaluate|list|build|write|identify|plan|describe|recommend|draft|solve|teach|develop|generate|make|prepare|investigate|classify|review)\b/i)],
    ["Useful context",15,words.length>=18&&has(/\b(for|because|background|context|situation|goal|purpose|currently|about|topic|project|scenario|students?|children|website|class|school|need|want)\b/i)],
-   ["Intended audience",10,has(/\b(for|to|aimed at)\s+(young )?(children|kids|students?|teachers?|beginners?|experts?|readers?|parents?|grade|grades|first|second|third|fourth|elementary|middle|high school)|\b(audience|grade\s*[1-9]|ages?\s*\d+)\b/i)],
+   ["Intended audience",10,has(/\b(for|to|aimed at)\s+(young )?(children|kids|students?|teachers?|beginners?|experts?|readers?|parents?|grade|grades|first|second|third|fourth|elementary|middle|high school)|\b(first|1st)\s*(to|through|-)\s*(fourth|4th)\s*graders?\b|\b(audience|grade\s*[1-9]|ages?\s*\d+)\b/i)],
    ["Deliverables and content",20,has(/\b(include|with|featuring|provide|contain|section|module|lesson|diagram|picture|image|example|activity|quiz|question|practice|exercise|interactive|game|water cycle|pollution|stage|feature|tool|page)\w*\b/i)],
    ["Output structure",10,has(/\b(section|heading|organized|organised|module|lesson|page|tab|step|list|table|bullet|paragraph|layout|navigation|menu|mcq|multiple.choice|scenario.based)\b/i)],
    ["Constraints and usability",10,has(/\b(make sure|ensure|must|should|avoid|do not|don't|keep|limit|accessible|responsive|eye.friendly|easy to use|simple|colorful|colourful|clear|safe|age.appropriate|mobile|screen)\b/i)],
