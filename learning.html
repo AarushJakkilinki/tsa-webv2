@@ -48,7 +48,7 @@
   <a class="skip-link" href="#main-content">Skip to main content</a>
   <header class="topbar">
     <a class="brand" href="index.html#home" aria-label="AI Academy home"><span class="brand-mark" aria-hidden="true">AI</span><span>AI <b>ACADEMY</b><small>EXPLORE. EXPERIMENT. UNDERSTAND.</small></span></a>
-    <nav class="main-nav" aria-label="Main navigation">
+    <nav class="main-nav" id="main-nav" aria-label="Main navigation">
       <a class="nav-link" href="index.html#home">Home</a>
       <a class="nav-link active" href="learning.html" aria-current="page">Learning Modules</a>
       <a class="nav-link" href="index.html#lab">AI Lab</a>
@@ -56,10 +56,12 @@
       <a class="nav-link" href="index.html#challenges">Challenges</a>
       <a class="nav-link" href="index.html#journey">My Journey</a>
       <a class="nav-link" href="references.html">Reference Page</a>
+      <a class="nav-link" href="index.html#about">About</a>
     </nav>
+    <button class="menu-toggle" id="menu-toggle" type="button" aria-label="Open navigation" aria-controls="main-nav" aria-expanded="false">☰</button>
   </header>
 
-  <main class="learning-main">
+  <main class="learning-main" id="main-content" tabindex="-1">
     <div class="page-heading">
       <div class="eyebrow">THE LEARNING ACADEMY / THREE CORE MODULES</div>
       <h1>Learn AI by <span class="accent-text">doing.</span></h1>
@@ -143,5 +145,26 @@
     <div class="learning-bottom"><strong>How progress works:</strong> XP is awarded once for each completed module and is saved in this browser. The same progress is used by the AI Academy dashboard. A short or meaningless prompt will not pass the practical activity—quality matters more than filling boxes.</div>
   </main>
   <footer><a class="footer-brand" href="index.html#home">AI <b>ACADEMY</b></a><span>Explore. Experiment. Understand.</span><span>Designed for curious minds <span class="footer-star">✳</span></span></footer>
+
+  <script>
+    (() => {
+      const menu = document.getElementById("menu-toggle");
+      const nav = document.getElementById("main-nav");
+      if (!menu || !nav) return;
+      const close = () => {
+        nav.classList.remove("open");
+        menu.setAttribute("aria-expanded", "false");
+        menu.setAttribute("aria-label", "Open navigation");
+      };
+      menu.addEventListener("click", () => {
+        const open = !nav.classList.contains("open");
+        nav.classList.toggle("open", open);
+        menu.setAttribute("aria-expanded", String(open));
+        menu.setAttribute("aria-label", open ? "Close navigation" : "Open navigation");
+      });
+      nav.querySelectorAll("a").forEach(link => link.addEventListener("click", close));
+      document.addEventListener("keydown", event => { if (event.key === "Escape") close(); });
+    })();
+  </script>
 </body>
 </html>
