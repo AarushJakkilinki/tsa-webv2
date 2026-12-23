@@ -53,7 +53,15 @@
     .exercise input[type=radio]{accent-color:#55cbdc;margin-right:8px}
     .exercise textarea,.exercise select{width:100%;margin-top:5px;padding:10px;background:#14243a;border:1px solid #344b66;border-radius:5px;color:#e5f0fb;font:11px var(--body)}
     .exercise textarea{min-height:68px;resize:vertical}
-    .exercise-feedback{min-height:34px;margin:10px 0;color:#a9c8d8;font-size:10px;line-height:1.6}
+    .exercise-feedback{display:flex;align-items:flex-start;gap:10px;min-height:42px;margin:10px 0;padding:12px 14px;border:1px solid #34475d;border-radius:9px;background:#14243a;color:#b9c8d8;font-size:11px;line-height:1.6;transition:background .18s,border-color .18s}
+.exercise-feedback .result-icon{flex:0 0 23px;width:23px;height:23px;display:grid;place-items:center;border-radius:50%;font-weight:800;font-size:13px;background:#293c52;color:#d8e7f5}
+.exercise-feedback.result-correct{border-color:#278d72;background:#102f2c;color:#c7f5e5}
+.exercise-feedback.result-correct .result-icon{background:#17694f;color:#e4fff4}
+.exercise-feedback.result-wrong{border-color:#a94f5b;background:#351f2b;color:#ffd8dc}
+.exercise-feedback.result-wrong .result-icon{background:#873846;color:#fff0f1}
+.exercise-feedback.result-neutral{border-color:#526985;background:#172b43;color:#c7d8eb}
+.exercise label.answer-correct{border:1px solid #32a47d!important;border-radius:7px;background:rgba(38,150,112,.13)!important;color:#d5ffef!important;padding:8px 10px;margin-left:-10px;margin-right:-10px}
+.exercise label.answer-wrong{border:1px solid #c65b69!important;border-radius:7px;background:rgba(185,61,80,.13)!important;color:#ffe1e4!important;padding:8px 10px;margin-left:-10px;margin-right:-10px}
     .prompt-output{margin-top:12px;padding:12px;background:#091522;border-left:2px solid #43c8c7;color:#bcd4e5;font:10px/1.7 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
     .prompt-meter{height:6px;background:#293d55;border-radius:8px;overflow:hidden;margin:12px 0 7px}
     .prompt-meter span{display:block;width:0;height:100%;background:#43c8c7;transition:width .2s}
