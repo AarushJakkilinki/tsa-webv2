@@ -79,6 +79,32 @@
     });
   }
 
+  function showExerciseResult(feedback, state, message, selectedInput) {
+    if (!feedback) return;
+    feedback.classList.remove("result-correct", "result-wrong", "result-neutral");
+    feedback.classList.add("result-" + state);
+    const icons = { correct: "✓", wrong: "✕", neutral: "i" };
+    feedback.innerHTML = '<span class="result-icon" aria-hidden="true">' + icons[state] + '</span><span class="result-copy">' + message + '</span>';
+    const exercise = feedback.closest(".exercise");
+    if (exercise) {
+      exercise.querySelectorAll("label.answer-correct, label.answer-wrong").forEach(label => label.classList.remove("answer-correct", "answer-wrong"));
+      if (selectedInput) {
+        const label = selectedInput.closest("label");
+        if (label) label.classList.add(state === "correct" ? "answer-correct" : "answer-wrong");
+      }
+    }
+  }
+
+  document.querySelectorAll('.exercise input[type="radio"]').forEach(input => {
+    input.addEventListener("change", () => {
+      const exercise = input.closest(".exercise");
+      if (!exercise) return;
+      exercise.querySelectorAll("label.answer-correct, label.answer-wrong").forEach(label => label.classList.remove("answer-correct", "answer-wrong"));
+      const feedback = exercise.querySelector(".exercise-feedback");
+      if (feedback) showExerciseResult(feedback, "neutral", "Answer selected. Check it when you're ready.");
+    });
+  });
+
   function completeModule(id) {
     if (progress.completed[id]) return false;
     const module = MODULES[id];
@@ -95,25 +121,25 @@
     const answer = document.querySelector('input[name="fundamentals-check"]:checked');
     const feedback = document.getElementById("fundamentals-feedback");
     if (!answer) {
-      feedback.textContent = "Choose an answer before checking.";
+      showExerciseResult(feedback, "neutral", "Choose an answer before checking.");
       return;
     }
     if (answer.value !== "a") {
-      feedback.textContent = "Not quite. Think about what can happen when a model meets lighting or image quality it did not see during training. Select another answer and check again.";
+      showExerciseResult(feedback, "wrong", "Not quite. Think about what can happen when a model meets lighting or image quality it did not see during training. Select another answer and try again.", answer);
       answer.checked = false;
       return;
     }
     const earned = completeModule("fundamentals");
-    feedback.textContent = earned ? "Correct! 25 XP added automatically. You can answer again; XP is awarded only once." : "Correct! This module is already complete, so your 25 XP was awarded earlier.";
+    showExerciseResult(feedback, "correct", earned ? "Correct! +25 XP added to your progress automatically. You can try again, but XP is earned only once." : "Correct! This module is already complete, so its 25 XP has already been added.", answer);
     answer.checked = false;
   });
 
   document.getElementById("check-prompt-review")?.addEventListener("click", () => {
     const answer = document.querySelector('input[name="prompt-review"]:checked');
     const feedback = document.getElementById("prompt-review-feedback");
-    if (!answer) { feedback.textContent = "Choose a prompt before checking."; return; }
+    if (!answer) { showExerciseResult(feedback, "neutral", "Choose a prompt before checking."); return; }
     if (answer.value !== "strong") {
-      feedback.textContent = "Not quite. Compare how clearly each option defines the requested comparison, the information to include, and how the result should be presented. Choose again.";
+      showExerciseResult(feedback, "wrong", "Not quite. Compare how clearly each option defines the requested comparison, the information to include, and how the result should be presented. Choose another option and try again.", answer);
       answer.checked = false;
       return;
     }
@@ -126,11 +152,11 @@
     const answer = document.querySelector('input[name="ethics-check"]:checked');
     const feedback = document.getElementById("ethics-feedback");
     if (!answer) {
-      feedback.textContent = "Choose a decision before checking.";
+      showExerciseResult(feedback, "neutral", "Choose a decision before checking.");
       return;
     }
     if (answer.value !== "b") {
-      feedback.textContent = "Not quite. Consider which response protects people while still checking the system's reliability and fairness. Select another answer and check again.";
+      showExerciseResult(feedback, "wrong", "Not quite. Consider which response protects people while still checking the system's reliability and fairness. Select another answer and try again.", answer);
       answer.checked = false;
       return;
     }
