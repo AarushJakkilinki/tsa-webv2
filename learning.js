@@ -56,8 +56,8 @@
       status.classList.toggle("done", done);
       const button = document.getElementById(id === "fundamentals" ? "check-fundamentals" : id === "tools" ? "complete-tools" : "check-ethics");
       if (button && done) {
-        button.disabled = true;
-        button.textContent = "Module completed ✓";
+        button.disabled = false;
+        button.textContent = "Completed ✓ · retry without extra XP";
       }
     });
   }
@@ -97,15 +97,7 @@
       feedback.textContent = "Not quite. A useful prompt gives the task, audience, output format, and details needed to judge the answer. Try again.";
       return;
     }
-    feedback.textContent = "Correct. This prompt defines the task, audience, structure, required details, and source-checking expectation.";
-    const button = document.getElementById("complete-tools");
-    button.disabled = false;
-    button.textContent = "Complete practical module · earn 25 XP";
-  });
-  document.getElementById("complete-tools")?.addEventListener("click", () => {
-    const answer = document.querySelector('input[name="prompt-review"]:checked');
-    if (answer?.value !== "strong") return;
-    document.getElementById("prompt-review-feedback").textContent = "Great work. You identified the prompt with the clearest instructions and quality checks.";
+    feedback.textContent = "Correct. This prompt defines the task, audience, structure, required details, and source-checking expectation. +25 XP awarded.";
     completeModule("tools");
   });
 
