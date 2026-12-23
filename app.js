@@ -67,6 +67,7 @@ function renderLessonLab(id){
  ethics:{eyebrow:"TRY IT / RESPONSIBLE DECISION",title:"A quick privacy check.",copy:"A study assistant asks you to paste a classmate's full name, grades, and personal email so it can write a comparison. What is the responsible next step?",question:"What should you do?",choices:["Paste the information because the tool asked","Remove identifying details and only share information you have permission to use","Share the details publicly so others can check"],correct:1,explain:"Avoid sharing someone else's personal information without permission. Use anonymized details when possible."}
  };
  const demo=demos[id];
+ shuffleQuestionOptions(demo,demo.answers?"answers":"choices");
  let body="";
  if(id==="fundamentals")body='<div class="demo-table">'+demo.rows.map((r,i)=>'<div class="demo-row"><span>'+r[0]+'</span><b>'+r[1]+'</b><small>'+r[2]+'</small></div>').join("")+'</div>';
  if(id==="tools")body='<div class="prompt-demo-fields"><label>Audience<select id="lesson-audience">'+demo.audiences.map(v=>'<option>'+v+'</option>').join("")+'</select></label><label>Output format<select id="lesson-format">'+demo.formats.map(v=>'<option>'+v+'</option>').join("")+'</select></label></div><div class="prompt-demo-preview" id="lesson-prompt-preview"></div>';
