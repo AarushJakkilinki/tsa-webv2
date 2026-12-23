@@ -204,7 +204,7 @@ function runCityGame(){
       <button type="button" class="button button-primary" id="arcade-start">Start City Run ↗</button>
     </div>`;
   area.scrollIntoView({behavior:"smooth",block:"start"});
-  const canvas=area.querySelector("#city-run-canvas"),ctx=canvas.getContext("2d");
+  const canvas=area.querySelector("#city-run-canvas");\n  const canvasWidth=Math.max(320,Math.floor(canvas.getBoundingClientRect().width));canvas.width=canvasWidth;canvas.height=Math.max(360,Math.round(canvasWidth*.56));\n  const ctx=canvas.getContext("2d");
   const title=area.querySelector("#gate-question"),kicker=area.querySelector("#gate-kicker"),count=area.querySelector("#gate-count");
   const track=area.querySelector("#run-knowledge-track"),livesEl=area.querySelector("#arcade-lives"),scoreEl=area.querySelector("#arcade-score"),gatesEl=area.querySelector("#arcade-gates"),timeEl=area.querySelector("#arcade-time"),message=area.querySelector("#arcade-message");
   const startButton=area.querySelector("#arcade-start"),chooseButton=area.querySelector("#arcade-choose"),laneLabel=area.querySelector("#selected-lane-label");
@@ -220,33 +220,32 @@ function runCityGame(){
   function rounded(x,y,w,h,r,color){ctx.fillStyle=color;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
   function draw(){
     const w=canvas.width,h=canvas.height;
-    ctx.clearRect(0,0,w,h);
-    ctx.fillStyle="#0b1c30";ctx.fillRect(0,0,w,h);
-    // Skyline and illuminated academy core.
-    for(let i=0;i<12;i++){const bw=42+(i%3)*15,bh=95+(i*37)%130,x=i*86-5,y=255-bh;ctx.fillStyle=i%2?"#142f47":"#183a52";ctx.fillRect(x,y,bw,bh);for(let yy=y+15;yy<245;yy+=22)for(let xx=x+9;xx<x+bw-5;xx+=17){ctx.fillStyle=(i+Math.floor(yy/22))%3?"#4f9aab":"#e8b96a";ctx.globalAlpha=.42;ctx.fillRect(xx,yy,6,8);ctx.globalAlpha=1;}}
-    ctx.fillStyle="#72dce0";ctx.font="bold 15px monospace";ctx.textAlign="center";ctx.fillText("AI CITY  /  CENTRAL CORE",500,45);
-    // Three answer lanes and physical gate arches.
+    const laneX=[w*.2,w*.5,w*.8],laneWidth=w*.27;
+    ctx.clearRect(0,0,w,h);ctx.fillStyle="#0b1c30";ctx.fillRect(0,0,w,h);
+    // City skyline and academy core.
+    const base=h*.48;
+    for(let i=0;i<12;i++){const bw=w*.045+(i%3)*w*.012,bh=h*(.17+((i*37)%100)/500),x=i*w/12,y=base-bh;ctx.fillStyle=i%2?"#142f47":"#183a52";ctx.fillRect(x,y,bw,bh);for(let yy=y+10;yy<base-5;yy+=18)for(let xx=x+6;xx<x+bw-4;xx+=13){ctx.fillStyle=(i+Math.floor(yy/18))%3?"#4f9aab":"#e8b96a";ctx.globalAlpha=.42;ctx.fillRect(xx,yy,5,6);ctx.globalAlpha=1;}}
+    ctx.fillStyle="#72dce0";ctx.font="bold "+Math.max(11,w*.015)+"px monospace";ctx.textAlign="center";ctx.fillText("AI CITY  /  CENTRAL CORE",w/2,h*.075);
     const q=questions[questionIndex];
     for(let i=0;i<3;i++){
-      const x=laneX[i],selected=i===lane;
-      ctx.fillStyle=selected?"#1b5264":"#132b40";ctx.fillRect(x-140,265,280,295);
-      ctx.strokeStyle=selected?"#70e5dc":"#42647c";ctx.lineWidth=selected?5:2;ctx.strokeRect(x-140,265,280,295);
-      ctx.strokeStyle=selected?"#7cf0dc":"#63849a";ctx.lineWidth=selected?10:6;ctx.beginPath();ctx.moveTo(x-110,275);ctx.lineTo(x-110,165);ctx.quadraticCurveTo(x-110,130,x-75,130);ctx.lineTo(x+75,130);ctx.quadraticCurveTo(x+110,130,x+110,165);ctx.lineTo(x+110,275);ctx.stroke();
-      ctx.fillStyle=selected?"#8af1e1":"#a9c0d2";ctx.font="bold 13px monospace";ctx.fillText("GATE 0"+(i+1),x,112);
-      ctx.fillStyle=selected?"#e8ffff":"#d5e3ef";ctx.font="bold 17px Arial";wrapText(ctx,String.fromCharCode(65+i)+". "+q.a[i],x-115,325,230,26,3);
-      if(selected){ctx.fillStyle="#82e7dc";ctx.font="bold 11px monospace";ctx.fillText("YOU ARE HERE",x,510);}
+      const x=laneX[i],selected=i===lane,half=laneWidth/2,top=h*.3,cardTop=h*.49,cardBottom=h*.93;
+      ctx.fillStyle=selected?"#1b5264":"#132b40";ctx.fillRect(x-half,cardTop,laneWidth,cardBottom-cardTop);
+      ctx.strokeStyle=selected?"#70e5dc":"#42647c";ctx.lineWidth=selected?4:2;ctx.strokeRect(x-half,cardTop,laneWidth,cardBottom-cardTop);
+      ctx.strokeStyle=selected?"#7cf0dc":"#63849a";ctx.lineWidth=selected?7:5;ctx.beginPath();ctx.moveTo(x-half*.82,cardTop);ctx.lineTo(x-half*.82,top+h*.025);ctx.quadraticCurveTo(x-half*.82,top-h*.05,x-half*.55,top-h*.05);ctx.lineTo(x+half*.55,top-h*.05);ctx.quadraticCurveTo(x+half*.82,top-h*.05,x+half*.82,top+h*.025);ctx.lineTo(x+half*.82,cardTop);ctx.stroke();
+      ctx.fillStyle=selected?"#8af1e1":"#a9c0d2";ctx.font="bold "+Math.max(10,w*.014)+"px monospace";ctx.fillText("GATE 0"+(i+1),x,top-h*.085);
+      ctx.fillStyle=selected?"#e8ffff":"#d5e3ef";ctx.font="bold "+Math.max(10,w*.017)+"px Arial";
+      wrapText(ctx,String.fromCharCode(65+i)+". "+q.a[i],x-half*.43,cardTop+(cardBottom-cardTop)*.28,laneWidth*.86,Math.max(14,w*.026),5);
+      if(selected){ctx.fillStyle="#82e7dc";ctx.font="bold "+Math.max(8,w*.011)+"px monospace";ctx.fillText("SELECTED",x,cardBottom-12);}
     }
-    // Perspective roadway markings.
-    ctx.strokeStyle="#63849a";ctx.globalAlpha=.45;ctx.lineWidth=2;
-    for(let y=290;y<550;y+=42){ctx.beginPath();ctx.moveTo(55,y);ctx.lineTo(945,y);ctx.stroke();}ctx.globalAlpha=1;
-    // Student runner sprite, centered in the chosen lane.
-    const px=laneX[lane],py=455;
-    ctx.save();ctx.shadowColor="#65e8f4";ctx.shadowBlur=22;
-    ctx.fillStyle="#6ce0ed";ctx.beginPath();ctx.arc(px,py-42,17,0,Math.PI*2);ctx.fill();
-    rounded(px-19,py-23,38,48,12,"#42b7d1");ctx.shadowBlur=0;
-    ctx.fillStyle="#092237";ctx.beginPath();ctx.arc(px-6,py-44,3,0,Math.PI*2);ctx.arc(px+6,py-44,3,0,Math.PI*2);ctx.fill();
-    ctx.strokeStyle="#a7f7f4";ctx.lineWidth=7;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(px-10,py+20);ctx.lineTo(px-17,py+35);ctx.moveTo(px+10,py+20);ctx.lineTo(px+17,py+35);ctx.stroke();ctx.restore();
-    ctx.fillStyle="#d7e7f3";ctx.font="11px monospace";ctx.fillText("MOVE TO THE ANSWER GATE",500,545);
+    // Moving perspective road marks and the student runner.
+    ctx.strokeStyle="#63849a";ctx.globalAlpha=.35;ctx.lineWidth=1;
+    for(let y=h*.55;y<h*.98;y+=Math.max(20,h*.075)){ctx.beginPath();ctx.moveTo(w*.04,y);ctx.lineTo(w*.96,y);ctx.stroke();}ctx.globalAlpha=1;
+    const px=laneX[lane],py=h*.79;
+    ctx.save();ctx.shadowColor="#65e8f4";ctx.shadowBlur=18;ctx.fillStyle="#6ce0ed";ctx.beginPath();ctx.arc(px,py-h*.075,Math.max(11,w*.017),0,Math.PI*2);ctx.fill();
+    rounded(px-w*.019,py-h*.05,w*.038,h*.09,10,"#42b7d1");ctx.shadowBlur=0;
+    ctx.fillStyle="#092237";ctx.beginPath();ctx.arc(px-w*.006,py-h*.08,2.5,0,Math.PI*2);ctx.arc(px+w*.006,py-h*.08,2.5,0,Math.PI*2);ctx.fill();
+    ctx.strokeStyle="#a7f7f4";ctx.lineWidth=5;ctx.lineCap="round";ctx.beginPath();ctx.moveTo(px-w*.01,py+h*.035);ctx.lineTo(px-w*.018,py+h*.065);ctx.moveTo(px+w*.01,py+h*.035);ctx.lineTo(px+w*.018,py+h*.065);ctx.stroke();ctx.restore();
+    ctx.fillStyle="#d7e7f3";ctx.font="bold "+Math.max(8,w*.011)+"px monospace";ctx.fillText("MOVE TO THE ANSWER GATE",w/2,h*.975);
   }
   function wrapText(context,text,x,y,maxWidth,lineHeight,maxLines){const words=text.split(" ");let line="",lines=[];for(const word of words){const test=line?line+" "+word:word;if(context.measureText(test).width>maxWidth&&line){lines.push(line);line=word;}else line=test;}if(line)lines.push(line);lines.slice(0,maxLines).forEach((item,index)=>context.fillText(item,x,y+index*lineHeight));}
   function move(direction){if(!started||finished)return;lane=Math.max(0,Math.min(2,lane+direction));hud();draw();}
