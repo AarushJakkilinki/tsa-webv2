@@ -96,7 +96,7 @@
     const audience = document.getElementById("prompt-audience").value.trim();
     const format = document.getElementById("prompt-format").value;
     const constraints = document.getElementById("prompt-constraints").value.trim();
-    const meaningful = value => value.split(/\\s+/).filter(word => word.length > 1).length;
+    const meaningful = value => value.split(/\s+/).filter(word => word.length > 1).length;
     const actionVerbs = ["create", "compare", "explain", "summarize", "design", "analyze", "plan", "generate", "write", "evaluate", "outline", "identify", "develop", "build", "classify", "recommend", "research", "draft", "organize", "calculate", "teach", "review", "solve", "describe", "prepare"];
     const hasAction = actionVerbs.some(verb => new RegExp("\\b" + verb + "\\b", "i").test(task));
     const checks = [
@@ -115,7 +115,7 @@
       "AUDIENCE: " + (audience || "Not provided"),
       "FORMAT: " + (format || "Not selected"),
       "CONSTRAINTS: " + (constraints || "Not provided")
-    ].join("\\n\\n");
+    ].join("\n\n");
     document.getElementById("prompt-preview").textContent = prompt;
     document.getElementById("prompt-score-fill").style.width = score + "%";
     document.getElementById("prompt-score-label").textContent =
@@ -131,7 +131,7 @@
     field?.addEventListener("change", promptScore);
   });
   document.getElementById("complete-tools")?.addEventListener("click", () => {
-    if (promptScore() < 80) return;
+    if (promptScore() < 70) return;
     document.getElementById("prompt-score-label").textContent = "Great work. Your prompt includes a clear task, context, audience, format, and constraints.";
     completeModule("tools");
   });
