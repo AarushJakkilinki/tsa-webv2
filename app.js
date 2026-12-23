@@ -98,21 +98,26 @@ function openForge(){
  area.innerHTML='<span class="mini-label">PROMPT FORGE / PROMPT TEST BENCH</span><h2>Put your prompt through its paces.</h2><p>Paste a prompt you wrote in Prompt Plaza or anywhere else. This local test bench checks whether the instructions are clear, specific, and usable. It does not send your text to an AI service.</p><div class="forge-test-grid"><div class="forge-fields"><label for="forge-input">Your prompt<textarea id="forge-input" rows="10" placeholder="Paste your complete prompt here..."></textarea></label><div class="forge-test-actions"><button type="button" class="button button-primary" id="run-forge-tests">Run prompt tests</button><button type="button" class="button button-outline" id="copy-forge-input">Copy prompt</button></div><p class="forge-small-note" id="forge-copy-status" aria-live="polite">Your prompt stays in this browser.</p></div><div class="forge-preview"><span class="mini-label">TEST RESULTS</span><div class="forge-test-score"><strong id="forge-score">—</strong><span>/ 100</span></div><div class="quality-meter"><span id="quality-fill"></span></div><b id="quality-label">Waiting for a test</b><p id="quality-feedback">Paste a prompt, then run the checks.</p><ul class="forge-checklist" id="forge-checklist"><li>○ Clear task</li><li>○ Useful context</li><li>○ Intended audience</li><li>○ Output format</li><li>○ Constraints</li><li>○ Success criteria</li></ul></div></div><div class="forge-test-cases"><span class="mini-label">WHAT THE TESTER LOOKS FOR</span><p>Can a reader identify the task? Does the prompt provide relevant background, name who the answer is for, request a useful structure, set boundaries, and explain what a good result should contain?</p></div>';
  const input=area.querySelector("#forge-input"),run=area.querySelector("#run-forge-tests"),copy=area.querySelector("#copy-forge-input");
  const runTests=()=>{
-  const text=input.value.trim();
+  const prompt=input.value.trim();
+  const words=prompt.split(/\\s+/).filter(Boolean);
+  const has=(patterns)=>patterns.some(pattern=>pattern.test(prompt));
   const tests=[
-   ["Clear task",20,/(explain|create|compare|analy[sz]e|design|summari[sz]e|evaluate|list|build|write|identify|plan|describe|recommend|draft|solve)\b/i.test(text)&&text.length>=25],
-   ["Useful context",20,text.length>=70&&/(context|because|background|for this|i am|i'm|the goal|situation|currently|given|about)/i.test(text)],
-   ["Intended audience",15,/(for (a |an |the )?(student|teacher|beginner|expert|reader|audience|high school|middle school)|audience|grade level|aimed at)/i.test(text)],
-   ["Output format",15,/(bullet|numbered|table|paragraph|step.by.step|checklist|outline|format|sections|day.by.day|json)/i.test(text)],
-   ["Constraints",15,/(under \d+|\d+ words|no more than|at least|avoid|do not|don't|must not|include|limit|within|keep it|use simple)/i.test(text)],
-   ["Success criteria",15,/(accurate|sources|cite|example|evidence|success criteria|must contain|check.*answer|verify|define|specific)/i.test(text)]
+   ["Clear task",20,has(/\\b(explain|create|compare|analy[sz]e|design|summari[sz]e|evaluate|list|build|write|identify|plan|describe|recommend|draft|solve|teach|develop|generate|make|prepare|investigate|classify|review)\\b/i)],
+   ["Useful context",15,words.length>=18&&has(/\\b(for|because|background|context|situation|goal|purpose|currently|about|topic|project|scenario|students?|children|website|class|school|need|want)\\b/i)],
+   ["Intended audience",10,has(/\\b(for|to|aimed at)\\s+(young )?(children|kids|students?|teachers?|beginners?|experts?|readers?|parents?|grade|grades|first|second|third|fourth|elementary|middle|high school)|\\b(audience|grade\\s*[1-9]|ages?\\s*\\d+)\\b/i)],
+   ["Deliverables and content",20,has(/\\b(include|with|featuring|provide|contain|section|module|lesson|diagram|picture|image|example|activity|quiz|question|practice|exercise|interactive|game|water cycle|pollution|stage|feature|tool|page)\\w*\\b/i)],
+   ["Output structure",10,has(/\\b(section|heading|organized|organised|module|lesson|page|tab|step|list|table|bullet|paragraph|layout|navigation|menu|mcq|multiple.choice|scenario.based)\\b/i)],
+   ["Constraints and usability",10,has(/\\b(make sure|ensure|must|should|avoid|do not|don't|keep|limit|accessible|responsive|eye.friendly|easy to use|simple|colorful|colourful|clear|safe|age.appropriate|mobile|screen)\\b/i)],
+   ["Learning or success outcome",15,has(/\\b(learn|understand|educate|teach|identify|recognize|recognise|practice|practise|assess|test|check|evaluate|knowledge|accuracy|feedback|answer key|correct|explain|prevent|protect)\\w*\\b/i)]
   ];
-  const score=tests.reduce((sum,t)=>sum+(t[2]?t[1]:0),0);
-  area.querySelector("#forge-score").textContent=score;area.querySelector("#quality-fill").style.width=score+"%";
-  area.querySelector("#quality-label").textContent=score>=85?"Ready for a real test":score>=70?"Good structure":score>=45?"Some gaps to fix":"Needs more detail";
-  const missing=tests.filter(t=>!t[2]).map(t=>t[0].toLowerCase());
-  area.querySelector("#quality-feedback").textContent=score>=85?"The prompt covers the main parts of a useful instruction. Try it with an AI tool and verify the response.":missing.length?"Add or strengthen: "+missing.join(", ")+".":"Good structure. Read the prompt once more to make sure the instructions match your goal.";
-  area.querySelector("#forge-checklist").innerHTML=tests.map(t=>'<li class="'+(t[2]?"met":"")+'">'+(t[2]?"✓":"○")+" "+t[0]+' <span>'+t[1]+' pts</span></li>').join("");
+  const results=tests.map(([name,points,check])=>({name,points,ok:check}));
+  const score=results.reduce((sum,item)=>sum+(item.ok?item.points:0),0);
+  area.querySelector("#forge-score").textContent=score;
+  area.querySelector("#quality-fill").style.width=score+"%";
+  area.querySelector("#quality-label").textContent=score>=85?"Strong, actionable prompt":score>=70?"Good foundation · a few refinements may help":score>=45?"Partially specified":"Needs clearer instructions";
+  const missing=results.filter(t=>!t.ok).map(t=>t.name.toLowerCase());
+  area.querySelector("#quality-feedback").textContent=score>=85?"Your prompt gives a clear task and useful requirements. Review the checklist for any optional refinements.":missing.length?"To strengthen it, add: "+missing.join(", ")+". A prompt can be concise and still score well when its instructions are specific.":"Good coverage. Check that each requested feature is clear and achievable.";
+  area.querySelector("#forge-checklist").innerHTML=results.map(t=>'<li class="'+(t.ok?"met":"")+'">'+(t.ok?"✓":"○")+" "+t.name+' <span>'+t.points+' pts</span></li>').join("");
  };
  run.onclick=runTests;
  input.addEventListener("input",()=>{area.querySelector("#quality-label").textContent="Prompt changed · run tests again";area.querySelector("#forge-score").textContent="—";area.querySelector("#quality-fill").style.width="0%";});
@@ -612,12 +617,12 @@ function openPromptWorkshop(area){
  area.innerHTML='<div class="district-run-head"><div><span class="mini-label">PROMPT PLAZA / WRITING CHALLENGE</span><h2>Your assignment: write the tutor prompt.</h2><p>You are helping a high-school student prepare for a biology test on cell structure in five days. They can study for 45 minutes each day and want active-recall practice. Write one prompt that asks an AI tutor to create a useful study plan.</p></div><div class="district-run-score"><b id="city-prompt-score">0</b><small>QUALITY / 100</small></div></div><div class="prompt-assignment"><strong>What your prompt needs to request</strong><ul><li>A five-day, day-by-day study plan for cell structure.</li><li>Activities that fit into 45 minutes each day.</li><li>Simple explanations and active-recall practice.</li><li>A 10-question review quiz with an answer key.</li><li>Accurate information; the tutor should not invent facts.</li></ul></div><div class="prompt-workshop-grid"><div class="prompt-workshop-fields"><label for="city-prompt-draft">Write your complete prompt<textarea id="city-prompt-draft" rows="10" placeholder="You are an AI biology tutor. Create..."></textarea></label><div class="prompt-workshop-actions"><button type="button" class="button button-outline" id="city-copy-prompt">Copy my prompt</button><button type="button" class="button button-primary" id="city-prompt-grade">Grade my prompt</button></div><small id="city-copy-status" aria-live="polite"></small></div><div class="prompt-live-preview"><span class="mini-label">GRADING RUBRIC</span><ul class="forge-checklist" id="city-prompt-rubric"><li>○ Clear task · 20</li><li>○ Scenario details · 20</li><li>○ Audience · 15</li><li>○ Output structure · 15</li><li>○ Time and activity limits · 15</li><li>○ Quiz and accuracy checks · 15</li></ul><strong id="city-prompt-feedback">Write your prompt, then select “Grade my prompt.”</strong><p id="city-prompt-advice">You need 70 / 100 to clear this district. You can revise and submit again.</p></div></div><div class="prompt-workshop-actions"><span id="prompt-ready-status">Pass mark: 70 / 100</span><button type="button" class="button button-primary" id="city-prompt-complete" disabled>Complete Prompt Plaza ↗</button></div>';
  const draft=area.querySelector("#city-prompt-draft"),done=area.querySelector("#city-prompt-complete");
  const criteria=[
-  ["Clear task",20,t=>/(create|write|build|design|make|generate|prepare|develop)/i.test(t)],
-  ["Scenario details",20,t=>/biology/i.test(t)&&/(cell structure|cells)/i.test(t)&&/(five days|5 days|5-day|five-day)/i.test(t)],
-  ["Audience",15,t=>/(high.school student|student|learner|beginner)/i.test(t)],
-  ["Output structure",15,t=>/(day.by.day|daily|schedule|table|plan)/i.test(t)],
-  ["Time and activity limits",15,t=>/(45 minutes|45-minute|45 min)/i.test(t)&&/(active recall|flashcard|retrieval practice|practice questions)/i.test(t)],
-  ["Quiz and accuracy checks",15,t=>/(10.question|10 question|ten.question|quiz)/i.test(t)&&/(answer key|answers|verify|accurate|don't invent|do not invent|reliable sources)/i.test(t)]
+  ["Clear task",20,t=>/\\b(create|write|build|design|make|generate|prepare|develop|plan|teach|explain)\\b/i.test(t)],
+  ["Scenario details",20,t=>/\\b(biology|cell structure|cells)\\b/i.test(t)&&/\\b(five|5)[ -]day/i.test(t)],
+  ["Audience",15,t=>/\\b(high.school student|student|learner|beginner|grade)\\b/i.test(t)],
+  ["Output structure",15,t=>/\\b(day.by.day|daily|schedule|table|plan|organized|organised|sections)\\b/i.test(t)],
+  ["Time and activity limits",15,t=>/\\b(45 minutes|45.minute|45 min)\\b/i.test(t)&&/\\b(active recall|flashcard|retrieval practice|practice questions|quiz|review questions)\\b/i.test(t)],
+  ["Quiz and accuracy checks",15,t=>/\\b(quiz|questions|multiple.choice|mcq)\\b/i.test(t)&&/\\b(answer key|answers|verify|accurate|don't invent|do not invent|reliable sources|check)\\b/i.test(t)]
  ];
  let passed=false;
  const grade=()=>{
