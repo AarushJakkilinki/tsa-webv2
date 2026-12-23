@@ -32,7 +32,13 @@
       const swapIndex = Math.floor(Math.random() * (index + 1));
       [labels[index], labels[swapIndex]] = [labels[swapIndex], labels[index]];
     }
-    labels.forEach(label => exercise.querySelector("fieldset")?.appendChild(label) || label.parentNode.appendChild(label));
+    if (labels.length > 1) {
+      const parent = labels[0].parentNode;
+      const anchor = document.createTextNode("");
+      parent.insertBefore(anchor, labels[0]);
+      labels.forEach(label => parent.insertBefore(label, anchor));
+      parent.removeChild(anchor);
+    }
   });
 
   function saveProgress() {
