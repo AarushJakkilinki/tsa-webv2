@@ -46,7 +46,7 @@
     const track = fill?.parentElement;
     if (label) label.textContent = count + " of 3 modules complete";
     if (xp) xp.textContent = progress.xp + " XP";
-    if (fill) fill.style.width = (count / 3 * 100) + "%";
+    if (fill) fill.value = count;
     if (track) track.setAttribute("aria-valuenow", String(count));
     ids.forEach(id => {
       const status = document.getElementById("status-" + id);
