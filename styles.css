@@ -552,3 +552,13 @@ button:disabled{cursor:not-allowed}
 .tuner-result p{color:#a9bfd2;font-size:12px;line-height:1.65}
 .tuner-note{margin-top:18px;padding:12px;border-left:2px solid #63cbd9;background:#0b1a2b;color:#92abc1;font-size:10px;line-height:1.6}
 @media(max-width:700px){.tuner-layout{grid-template-columns:1fr}.tuner-layout .playground-controls{grid-template-columns:1fr}}
+
+
+/* Consistent dark native controls, including browser option menus. */
+:root{color-scheme:dark}
+select,select:focus,option,optgroup{color-scheme:dark;background-color:#102139;color:#eaf2fb}
+select{appearance:auto;border:1px solid #36516d}
+option{background:#102139;color:#eaf2fb}
+input,textarea{color-scheme:dark}
+button,select,input,textarea{accent-color:#57d4dc}
+@media(prefers-contrast:more){select,option{border-color:#8abbd1}}
