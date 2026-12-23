@@ -906,8 +906,8 @@ body[data-theme] input:focus-visible,body[data-theme] textarea:focus-visible {
 @media(max-width:650px){.hero-art.neural-hero{transform:none;margin:0;max-width:100%}}
 
 /* Clean, text-free neural network hero with pointer-reactive connections. */
-.neural-hero{height:520px;min-height:520px;max-width:620px;width:100%;justify-self:end;position:relative;display:block;overflow:hidden;border:0;border-radius:18px;background:radial-gradient(ellipse at center,#10283c 0%,#0b182a 48%,#091321 78%);box-shadow:inset 0 0 90px #1b527422;cursor:crosshair;touch-action:pan-y}
-.neural-hero:before{content:"";position:absolute;inset:8%;border-radius:50%;background:radial-gradient(circle,rgba(39,117,151,.14),transparent 68%);pointer-events:none}
+.neural-hero{height:520px;min-height:520px;max-width:620px;width:100%;justify-self:end;position:relative;display:block;overflow:hidden;border:0;border-radius:18px;background:#0b182a;box-shadow:inset 0 0 90px #1b527422;cursor:crosshair;touch-action:pan-y}
+.neural-hero:before{content:"";position:absolute;inset:8%;border-radius:50%;background:#10283c;opacity:.32;filter:blur(35px);transform:scale(.8);pointer-events:none}
 .neural-particles{position:absolute;inset:0;width:100%;height:100%;z-index:1;display:block}
 @media(max-width:800px){.hero-art.neural-hero{justify-self:center;max-width:680px;height:470px;min-height:470px}}
 @media(max-width:600px){.hero-art.neural-hero{height:360px;min-height:360px;border-radius:13px;cursor:default}}
