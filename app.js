@@ -455,7 +455,8 @@ function runCityGame(){
       ? "All three gates cleared. You reached the skyline!"
       : "Run over. Try again and beat your best score.";
     if (won) award("city-run", "City Run completed", 50);
-    startButton.hidden = false;\n    startButton.classList.remove("hidden");
+    startButton.hidden = false;
+    startButton.classList.remove("hidden");
     startButton.disabled = false;
     startButton.textContent = "Run Again ↻";
     area.querySelector("#arcade-start").focus();
@@ -556,7 +557,8 @@ function runCityGame(){
     hitFlash = 0;
     runStartedAt = performance.now();
     lastFrame = runStartedAt;
-    startButton.hidden = true;\n    startButton.classList.add("hidden");
+    startButton.hidden = true;
+    startButton.classList.add("hidden");
     message.textContent = "Run started. Switch lanes to collect chips and jump over barriers.";
     updateHud();
     paint(lastFrame);
