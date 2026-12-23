@@ -43,11 +43,9 @@
     const label = document.getElementById("module-progress-label");
     const xp = document.getElementById("module-xp");
     const fill = document.getElementById("module-progress-fill");
-    const track = fill?.parentElement;
     if (label) label.textContent = count + " of 3 modules complete";
     if (xp) xp.textContent = progress.xp + " XP";
     if (fill) fill.value = count;
-    if (track) track.setAttribute("aria-valuenow", String(count));
     ids.forEach(id => {
       const status = document.getElementById("status-" + id);
       if (!status) return;
