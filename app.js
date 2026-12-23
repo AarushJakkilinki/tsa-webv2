@@ -21,7 +21,7 @@ const facts=["AI systems learn patterns from data, but patterns are not the same
 const badges=[["Pattern Spotter","Complete How AI Learns","◈","fundamentals"],["Prompt Pro","Complete Ask Better Questions","⌘","tools"],["Responsible Thinker","Complete Use AI Responsibly","◎","ethics"],["Model Trainer","Train the fruit classifier","▦","trainer"],["Prompt Architect","Build a complete prompt","✳","city-prompt"],["Fairness Investigator","Complete a bias investigation","◉","bias"]];
 const achievementCatalog = badges;
 let progress=loadProgress();let currentLesson="fundamentals";let questionIndex=0;let toastTimer;
-function freshProgress(){return{schemaVersion:progressSchemaVersion,xp:0,completed:{},badges:[],history:[],bestClassifier:0,bestCityRun:0,missions:{}}}
+function freshProgress(){return{schemaVersion:progressSchemaVersion,xp:0,completed:{},badges:[],history:[],bestClassifier:0,bestCityRun:0,missions:{},ownedThemes:["default"],activeTheme:"default"}}
 function loadProgress(){try{const saved=JSON.parse(localStorage.getItem(STORAGE_KEY));return saved&&typeof saved==="object"?{...freshProgress(),...saved}:freshProgress()}catch{return freshProgress()}}
 function showToast(message){const toast=document.querySelector("#toast");toast.textContent=message;toast.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>toast.classList.remove("show"),2600)}
 function award(id,label,xp){if(progress.completed[id])return false;progress.completed[id]=true;progress.xp+=xp;progress.history.unshift({label,xp,date:new Date().toLocaleDateString()});if(progress.history.length>12)progress.history.length=12;saveProgress();cityUnlocks();renderMissions();showToast("+"+xp+" XP · "+label+" complete");return true}
@@ -285,13 +285,13 @@ award=function(id,label,xp){
 function renderProgress(){
   const level=levelInfo(),done=Object.keys(progress.completed).filter(key=>progress.completed[key]).length;
   const set=(selector,value)=>{const node=document.querySelector(selector);if(node)node.textContent=value};
-  set("#nav-level","LEVEL "+String(level.number).padStart(2,"0"));set("#nav-xp",progress.xp+" XP");
+  set("#nav-level","LEVEL "+String(level.number).padStart(2,"0"));const navXp=document.querySelector("#nav-xp");if(navXp)navXp.innerHTML='<span aria-hidden="true">✦</span> '+progress.xp+' XP';
   set("#home-level","LEVEL "+String(level.number).padStart(2,"0"));const homeXp=document.querySelector("#home-xp");if(homeXp)homeXp.innerHTML=progress.xp+' <small>XP</small>';
   set("#next-level",level.number===8?"Highest level reached":(level.target-progress.xp)+" XP to "+level.next);
   const bar=document.querySelector("#xp-bar");if(bar)bar.style.width=(level.number===8?100:Math.min(100,(progress.xp-level.base)/(level.target-level.base)*100))+"%";
   set("#progress-count",done+" activities completed");set("#xp-next",progress.xp+" / "+level.target+" XP");
   set("#journey-xp",progress.xp+" XP");set("#journey-level",String(level.number).padStart(2,"0")+" · "+level.name);
-  set("#journey-next",level.number===8?"Top level achieved":(level.target-progress.xp)+" XP to "+level.next);set("#journey-done",done);
+  set("#journey-next",level.number===8?"Top level achieved":(level.target-progress.xp)+" XP to "+level.next);set("#journey-done",done);\n  renderThemeStore();
   ["fundamentals","tools","ethics"].forEach(id=>{const node=document.querySelector("#status-"+id);if(node){node.textContent=progress.completed[id]?"COMPLETED":"NOT STARTED";node.classList.toggle("done",!!progress.completed[id])}});
   const badgesArea=document.querySelector("#badge-list");
   if(badgesArea)badgesArea.innerHTML=achievementCatalog.map(([name,desc,mark,key])=>{const earned=progress.badges.includes(name)||!!progress.completed[key];return '<div class="badge-item '+(earned?"earned":"locked")+'"><span class="badge-mark">'+mark+'</span><span><b>'+name+'</b><small>'+desc+'</small></span></div>'}).join("");
@@ -299,7 +299,40 @@ function renderProgress(){
   if(historyArea)historyArea.innerHTML=progress.history.length?progress.history.map(item=>'<div class="activity-entry"><i>✦</i><span><b>'+escapeHtml(item.label)+'</b><small>'+escapeHtml(item.date||"")+' · +'+(Number(item.xp)||0)+' XP</small></span></div>').join(""):'<p class="muted">Your first completed activity will appear here.</p>';
   const best=document.querySelector("#run-best");if(best)best.textContent=progress.bestCityRun||0;
 }
-function exportProgress(){
+
+const themeCatalog=[
+ {id:"default",name:"Academy Original",cost:0,description:"The classic midnight academy look."},
+ {id:"forest",name:"Evergreen",cost:150,description:"A calm forest palette with mint highlights."},
+ {id:"sunset",name:"Solar Flare",cost:250,description:"Warm amber and coral for a bold new look."},
+ {id:"ice",name:"Glacier",cost:350,description:"Cool blue tones and crisp icy accents."},
+ {id:"violet",name:"After Hours",cost:450,description:"Deep plum surfaces with electric violet details."}
+];
+function applyTheme(){document.body.dataset.theme=progress.activeTheme||"default"}
+function renderThemeStore(){
+ const balance=document.querySelector("#theme-xp-balance"),store=document.querySelector("#theme-store");
+ if(balance)balance.textContent="✦ "+progress.xp+" XP";
+ if(!store)return;
+ store.querySelectorAll(".theme-action").forEach(button=>{
+  const item=themeCatalog.find(theme=>theme.id===button.dataset.theme);if(!item)return;
+  const owned=progress.ownedThemes.includes(item.id),active=progress.activeTheme===item.id;
+  button.textContent=active?"✓ Currently active":owned?"Use theme":("Unlock · "+item.cost+" XP");
+  button.disabled=active||(!owned&&progress.xp<item.cost);
+  button.classList.toggle("button-primary",active);
+  const state=button.closest(".theme-card")?.querySelector(".theme-state");
+  if(state)state.textContent=active?"ACTIVE":owned?"UNLOCKED":(item.cost+" XP");
+ });
+}
+document.querySelectorAll(".theme-action").forEach(button=>button.addEventListener("click",()=>{
+ const item=themeCatalog.find(theme=>theme.id===button.dataset.theme);if(!item)return;
+ if(!progress.ownedThemes.includes(item.id)){
+  if(progress.xp<item.cost){showToast("You need "+(item.cost-progress.xp)+" more XP.");return}
+  progress.xp-=item.cost;progress.ownedThemes.push(item.id);
+  progress.history.unshift({label:"Unlocked "+item.name+" theme",xp:0,date:new Date().toLocaleDateString()});
+ }
+ progress.activeTheme=item.id;saveProgress();applyTheme();renderThemeStore();
+ showToast(item.id==="default"?"Academy Original applied.":item.name+" theme unlocked and applied!");
+}));
+\nfunction exportProgress(){
   const backup={application:"AI Academy",schemaVersion:progressSchemaVersion,exportedAt:new Date().toISOString(),progress};
   const blob=new Blob([JSON.stringify(backup,null,2)],{type:"application/json"});
   const url=URL.createObjectURL(blob),link=document.createElement("a");
