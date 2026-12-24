@@ -164,7 +164,7 @@ body{background:#080f1d}
 .lesson-quiz-score{flex:none;padding:9px 11px;border:1px solid #31536a;border-radius:5px;background:#10263a;color:#8ddce6;font:9px var(--mono);letter-spacing:.7px}
 .lesson-quiz-track{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:19px 0 23px}
 .lesson-quiz-track i{height:5px;border-radius:5px;background:#293c53;transition:background .2s}
-.lesson-quiz-track i.passed{background:#43cda8;box-shadow:0 0 12px #43cda833}
+.lesson-quiz-track i.passed{background:#43cda8;box-shadow:0 0 12px #43cda833}.lesson-quiz-track i.wrong{background:#e46e82;box-shadow:0 0 12px #e46e8233}
 #lesson-question h3{max-width:780px;margin:0 0 15px;font:500 18px/1.5 var(--display);color:#edf6ff}
 .lesson-quiz #next-lesson-question,.lesson-quiz #finish-lesson{margin-top:8px}
 .lesson-quiz #finish-lesson:disabled{opacity:.45;cursor:not-allowed}
