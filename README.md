@@ -28,7 +28,7 @@ The project uses plain HTML, CSS, and JavaScript. It does not require a build st
 - `styles.css` — shared visual design, themes, and responsive layouts
 - `app.js` — home page interactions, simulations, challenges, and progress features
 - `learning.js` — learning-module interactions, answer feedback, and XP tracking
-- `AI_Academy_Project_Worklog.csv` — project worklog spreadsheet
+- `AI_Academy_Project_Worklog.pdf` — project worklog PDF
 - `student-copyright-checklist-completed.pdf` — completed student copyright checklist
 
 ## Technology and privacy
